@@ -9,6 +9,10 @@ const PairStore = (() => {
     const c = config || (typeof IapConfig !== 'undefined' ? IapConfig : require('./iap-config.js')).freeLimit;
     return c.countsSelf ? '免費最多 ' + c.value + ' 位（含本人）' : '免費最多保存 ' + c.value + ' 位對方';
   }
+  function relationType(type) {
+    const config = typeof IapConfig !== 'undefined' ? IapConfig : require('./iap-config.js');
+    return config.pair.relationTypes.some(t => t.id === type) ? type : 'general';
+  }
   function create(storage, options) {
     const opt = options || {};
     const ns = opt.namespace ? '.' + opt.namespace : ((typeof window !== 'undefined' && window.ZWBZ_NAMESPACE) ? '.' + window.ZWBZ_NAMESPACE : '');
@@ -36,7 +40,7 @@ const PairStore = (() => {
     function hasPlus() { return opt.hasPlus ? !!opt.hasPlus() : false; }
     function list() {
       const rows = read(keys.people, []);
-      return Array.isArray(rows) ? rows : [];
+      return Array.isArray(rows) ? rows.map(p => ({...p, relationType: relationType(p.relationType)})) : [];
     }
     function used() { return (limitConfig.countsSelf && hasSelf() ? 1 : 0) + list().length; }
 
@@ -63,6 +67,7 @@ const PairStore = (() => {
       const row = {
         id: person.id || ('p_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8)),
         nickname: String(person.nickname || '').slice(0, 20),
+        relationType: relationType(person.relationType),
         birthDate: person.birthDate,
         birthTime: person.unknownTime ? null : person.birthTime,
         unknownTime: !!person.unknownTime,
@@ -84,6 +89,7 @@ const PairStore = (() => {
       people[idx] = {
         ...people[idx],
         nickname: String(person.nickname || '').slice(0, 20),
+        relationType: relationType(person.relationType),
         birthDate: person.birthDate,
         birthTime: person.unknownTime ? null : person.birthTime,
         unknownTime: !!person.unknownTime,
@@ -163,7 +169,7 @@ const PairStore = (() => {
     })
     : null;
 
-  return { create, browser, limitLabel };
+  return { create, browser, limitLabel, relationType };
 })();
 
 if (typeof window !== 'undefined') window.PairStore = PairStore;

@@ -22,7 +22,7 @@ const PairRender = (() => {
     const p = result.preview;
     return (
       '<article class="card" data-pair-preview>' +
-        '<p class="hint">免費預覽</p>' +
+        '<p class="hint">免費預覽 · ' + esc(result.relationLabel || '未指定') + '</p>' +
         '<p class="pair-grade">' + esc(p.level) + '</p>' +
         '<p>' + esc(p.reason) + '</p>' +
         '<p>' + esc(p.wuxingLine) + '</p>' +

@@ -51,6 +51,12 @@ const IapConfig = {
     manageSubscriptions: 'https://apps.apple.com/account/subscriptions'
   },
   supportEmail: 'kurt.chiang@gmail.com',
+  pair: {
+    relationTypes: [
+      { id: 'general', label: '未指定' }, { id: 'romantic', label: '戀人' },
+      { id: 'friend', label: '朋友' }, { id: 'family', label: '家人' }, { id: 'work', label: '同事／事業夥伴' }
+    ]
+  },
   freeLimit: { value: 3, countsSelf: true },
   get freePersonLimit() { return this.freeLimit.value; },
   lateZi: {

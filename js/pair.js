@@ -149,6 +149,8 @@ const Pair = (() => {
 
     const C = copy();
     const R = rules();
+    const requestedType = options && options.relationType;
+    const relationType = cfg().pair.relationTypes.some(t => t.id === requestedType) ? requestedType : 'general';
     const chartA = natal(personA, lateZiMode);
     const chartB = natal(personB, lateZiMode);
     const dayA = pillar(chartA, '日柱');
@@ -179,7 +181,7 @@ const Pair = (() => {
       reason: grade.reason,
       wuxingLine: C.r1Line(r1),
       dayBranchLine: '日支關係：' + C.R2_LABEL[r2] + '。',
-      friction: C.friction(r2, godA),
+      friction: C.typed(relationType, 'friction', C.friction(r2, godA)),
       missingTimeNote: missing ? C.MISSING_TIME : '',
       sameChartNote: twin ? C.SAME_CHART : '',
       disclaimer: C.previewDisclaimer()
@@ -187,12 +189,12 @@ const Pair = (() => {
 
     const report = [
       { id: 'combo', title: '你們的組合', body: C.r1Line(r1) + (twin ? C.SAME_CHART : '') },
-      { id: 'together', title: '合在哪', body: C.togetherLine(r1, r3, r4) },
-      { id: 'stuck', title: '容易卡在哪', body: '日支關係：' + C.R2_LABEL[r2] + '。' + C.godSentence(godA) + C.godSentence(godB) + C.LET_STEP },
-      { id: 'aspects', title: '溝通、生活資源、家庭', body: C.talkLine(godA) + C.moneyLine(godA, godB) + C.homeLine(godA, godB) },
+      { id: 'together', title: '合在哪', body: C.typed(relationType, 'strength', C.togetherLine(r1, r3, r4)) },
+      { id: 'stuck', title: '容易卡在哪', body: C.typed(relationType, 'friction', '日支關係：' + C.R2_LABEL[r2] + '。' + C.godSentence(godA) + C.godSentence(godB) + C.LET_STEP) },
+      { id: 'aspects', title: '溝通、生活資源、家庭', body: C.talkLine(godA) + C.moneyLine(godA, godB) + C.typed(relationType, 'home', C.homeLine(godA, godB)) },
       { id: 'elements', title: '五行互補', body: (missing ? C.MISSING_TIME + '。' : '') + C.elementLine(exA.low, exA.high, fill) },
       { id: 'nayin', title: '年柱納音', body: '年柱納音的傳統分類：' + r7Label + '。' },
-      { id: 'questions', title: '聊聊看', body: C.QUESTIONS.join('') },
+      { id: 'questions', title: '聊聊看', body: C.typed(relationType, 'questions', C.QUESTIONS).join('') },
       { id: 'rules', title: '規則說明與免責', body: C.rulesLine(lateZiLabel) + C.disclaimer() }
     ];
 
@@ -203,6 +205,8 @@ const Pair = (() => {
 
     return {
       ok: true,
+      relationType,
+      relationLabel: cfg().pair.relationTypes.find(t => t.id === relationType).label,
       lateZiMode,
       lateZiLabel,
       missingTime: missing,

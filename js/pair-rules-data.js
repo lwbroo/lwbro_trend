@@ -1062,6 +1062,384 @@ const PairRulesData = (() => {
         "reviewed": false,
         "note": ""
       }
+    },
+    "relationTypes": {
+      "romantic": {
+        "friction": {
+          "id": "romantic-friction",
+          "when": {},
+          "types": [
+            "romantic"
+          ],
+          "text": "親密相處容易期待默契，可以先說出今天希望被怎麼照顧。",
+          "reviewed": false,
+          "note": ""
+        },
+        "strength": {
+          "id": "romantic-strength",
+          "when": {},
+          "types": [
+            "romantic"
+          ],
+          "text": "親密相處適合一起建立小習慣，可以先約定每天的聯繫方式。",
+          "reviewed": false,
+          "note": ""
+        },
+        "home": {
+          "id": "romantic-home",
+          "when": {},
+          "types": [
+            "romantic"
+          ],
+          "text": "親密關係的生活分工容易有期待，可以先說好照顧與各自空間。",
+          "reviewed": false,
+          "note": ""
+        },
+        "talk": {
+          "id": "romantic-talk",
+          "when": {},
+          "types": [
+            "romantic"
+          ],
+          "text": "親密溝通可以先說感受，再問對方需要傾聽還是一起想辦法。",
+          "reviewed": false,
+          "note": ""
+        },
+        "conflict": {
+          "id": "romantic-conflict",
+          "when": {},
+          "types": [
+            "romantic"
+          ],
+          "text": "親密相處容易把沉默當成訊號，可以先問彼此想休息還是談談。",
+          "reviewed": false,
+          "note": ""
+        },
+        "repair": {
+          "id": "romantic-repair",
+          "when": {},
+          "types": [
+            "romantic"
+          ],
+          "text": "親密相處可以先描述一件小事，再說下次希望怎麼一起做。",
+          "reviewed": false,
+          "note": ""
+        },
+        "questions": [
+          {
+            "id": "romantic-questions-0",
+            "when": {},
+            "types": [
+              "romantic"
+            ],
+            "text": "最近哪個相處片刻讓你比較安心？",
+            "reviewed": false,
+            "note": ""
+          },
+          {
+            "id": "romantic-questions-1",
+            "when": {},
+            "types": [
+              "romantic"
+            ],
+            "text": "如果一起調整一個生活習慣，你想從哪裡開始？",
+            "reviewed": false,
+            "note": ""
+          },
+          {
+            "id": "romantic-questions-2",
+            "when": {},
+            "types": [
+              "romantic"
+            ],
+            "text": "這個月你希望怎麼保留親近與自己的空間？",
+            "reviewed": false,
+            "note": ""
+          }
+        ]
+      },
+      "friend": {
+        "friction": {
+          "id": "friend-friction",
+          "when": {},
+          "types": [
+            "friend"
+          ],
+          "text": "朋友間容易各有安排，可以先確認這次見面的時間與節奏。",
+          "reviewed": false,
+          "note": ""
+        },
+        "strength": {
+          "id": "friend-strength",
+          "when": {},
+          "types": [
+            "friend"
+          ],
+          "text": "朋友相處適合互相支持，可以先問對方這週需要什麼陪伴。",
+          "reviewed": false,
+          "note": ""
+        },
+        "home": {
+          "id": "friend-home",
+          "when": {},
+          "types": [
+            "friend"
+          ],
+          "text": "朋友間的支持與分際可以先談清楚，留一點各自安排的空間。",
+          "reviewed": false,
+          "note": ""
+        },
+        "talk": {
+          "id": "friend-talk",
+          "when": {},
+          "types": [
+            "friend"
+          ],
+          "text": "朋友溝通可以先問對方有沒有空間聽，再分享最近的想法。",
+          "reviewed": false,
+          "note": ""
+        },
+        "conflict": {
+          "id": "friend-conflict",
+          "when": {},
+          "types": [
+            "friend"
+          ],
+          "text": "朋友間容易因行程不同步卡住，可以先確認這次能配合的範圍。",
+          "reviewed": false,
+          "note": ""
+        },
+        "repair": {
+          "id": "friend-repair",
+          "when": {},
+          "types": [
+            "friend"
+          ],
+          "text": "朋友相處可以先約一件做得到的小事，再確認下次聯繫方式。",
+          "reviewed": false,
+          "note": ""
+        },
+        "questions": [
+          {
+            "id": "friend-questions-0",
+            "when": {},
+            "types": [
+              "friend"
+            ],
+            "text": "最近你希望朋友怎麼支持你？",
+            "reviewed": false,
+            "note": ""
+          },
+          {
+            "id": "friend-questions-1",
+            "when": {},
+            "types": [
+              "friend"
+            ],
+            "text": "一起安排活動時，你最在意什麼節奏？",
+            "reviewed": false,
+            "note": ""
+          },
+          {
+            "id": "friend-questions-2",
+            "when": {},
+            "types": [
+              "friend"
+            ],
+            "text": "這個月我們想保留哪一件一起做的小事？",
+            "reviewed": false,
+            "note": ""
+          }
+        ]
+      },
+      "family": {
+        "friction": {
+          "id": "family-friction",
+          "when": {},
+          "types": [
+            "family"
+          ],
+          "text": "家人間容易把照顧變成期待，可以先問這次需要幫忙的範圍。",
+          "reviewed": false,
+          "note": ""
+        },
+        "strength": {
+          "id": "family-strength",
+          "when": {},
+          "types": [
+            "family"
+          ],
+          "text": "家人相處適合一起分擔小事，可以先聽彼此想參與的部分。",
+          "reviewed": false,
+          "note": ""
+        },
+        "home": {
+          "id": "family-home",
+          "when": {},
+          "types": [
+            "family"
+          ],
+          "text": "家人照顧與分際容易各有想法，可以先約定事情怎麼一起決定。",
+          "reviewed": false,
+          "note": ""
+        },
+        "talk": {
+          "id": "family-talk",
+          "when": {},
+          "types": [
+            "family"
+          ],
+          "text": "家人溝通可以先確認誰需要什麼，再一起討論照顧的方式。",
+          "reviewed": false,
+          "note": ""
+        },
+        "conflict": {
+          "id": "family-conflict",
+          "when": {},
+          "types": [
+            "family"
+          ],
+          "text": "家人間容易對做法有不同期待，可以先問對方希望參與到哪裡。",
+          "reviewed": false,
+          "note": ""
+        },
+        "repair": {
+          "id": "family-repair",
+          "when": {},
+          "types": [
+            "family"
+          ],
+          "text": "家人相處可以先重述彼此的需要，再選一件能一起做的小事。",
+          "reviewed": false,
+          "note": ""
+        },
+        "questions": [
+          {
+            "id": "family-questions-0",
+            "when": {},
+            "types": [
+              "family"
+            ],
+            "text": "最近哪種照顧讓你比較自在？",
+            "reviewed": false,
+            "note": ""
+          },
+          {
+            "id": "family-questions-1",
+            "when": {},
+            "types": [
+              "family"
+            ],
+            "text": "一起決定家務時，你希望保留什麼分際？",
+            "reviewed": false,
+            "note": ""
+          },
+          {
+            "id": "family-questions-2",
+            "when": {},
+            "types": [
+              "family"
+            ],
+            "text": "這個月有哪些事情想一起分擔？",
+            "reviewed": false,
+            "note": ""
+          }
+        ]
+      },
+      "work": {
+        "friction": {
+          "id": "work-friction",
+          "when": {},
+          "types": [
+            "work"
+          ],
+          "text": "合作容易卡在分工期待，可以先確認誰決定、誰回報進度。",
+          "reviewed": false,
+          "note": ""
+        },
+        "strength": {
+          "id": "work-strength",
+          "when": {},
+          "types": [
+            "work"
+          ],
+          "text": "合作適合把彼此長處放進分工，可以先對齊交付內容。",
+          "reviewed": false,
+          "note": ""
+        },
+        "home": {
+          "id": "work-home",
+          "when": {},
+          "types": [
+            "work"
+          ],
+          "text": "合作責任可以先列清楚，費用怎麼分攤、誰負責都先確認。",
+          "reviewed": false,
+          "note": ""
+        },
+        "talk": {
+          "id": "work-talk",
+          "when": {},
+          "types": [
+            "work"
+          ],
+          "text": "合作溝通可以先對齊交付內容，再約定回報節奏與決策方式。",
+          "reviewed": false,
+          "note": ""
+        },
+        "conflict": {
+          "id": "work-conflict",
+          "when": {},
+          "types": [
+            "work"
+          ],
+          "text": "合作容易因優先順序不同卡住，可以先說清楚決策依據。",
+          "reviewed": false,
+          "note": ""
+        },
+        "repair": {
+          "id": "work-repair",
+          "when": {},
+          "types": [
+            "work"
+          ],
+          "text": "合作可以先確認下一步由誰負責，再約定回報的方式。",
+          "reviewed": false,
+          "note": ""
+        },
+        "questions": [
+          {
+            "id": "work-questions-0",
+            "when": {},
+            "types": [
+              "work"
+            ],
+            "text": "哪種回報方式讓你比較容易接手？",
+            "reviewed": false,
+            "note": ""
+          },
+          {
+            "id": "work-questions-1",
+            "when": {},
+            "types": [
+              "work"
+            ],
+            "text": "分工有不同想法時，我們希望怎麼決定？",
+            "reviewed": false,
+            "note": ""
+          },
+          {
+            "id": "work-questions-2",
+            "when": {},
+            "types": [
+              "work"
+            ],
+            "text": "這個月最想先對齊哪一件合作小事？",
+            "reviewed": false,
+            "note": ""
+          }
+        ]
+      }
     }
   }
 };

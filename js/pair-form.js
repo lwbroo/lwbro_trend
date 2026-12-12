@@ -9,6 +9,7 @@ const PairForm = (() => {
     const p = person || {};
     return {
       nickname: p.nickname || '',
+      relationType: p.relationType || 'general',
       birthDate: p.birthDate || '',
       birthTime: p.unknownTime ? '' : (p.birthTime || ''),
       unknownTime: !!p.unknownTime,
