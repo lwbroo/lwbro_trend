@@ -4,7 +4,18 @@ compatibility_date = "2024-11-01"
 
 [vars]
 ALLOWED_ORIGIN = "https://lwbroo.github.io"
+QA_ENABLED = "false"
+# QA_MODEL intentionally unset: Kurt must select the model before enabling.
+QA_MONTHLY_QUOTA = "30"
 
 [[kv_namespaces]]
 binding = "USAGE_KV"
 id = "92570af500304ddc83ecf014a2d0f9e4"
+
+[[durable_objects.bindings]]
+name = "QA_QUOTA"
+class_name = "AiQaQuota"
+
+[[migrations]]
+tag = "ai-qa-v1"
+new_sqlite_classes = ["AiQaQuota"]

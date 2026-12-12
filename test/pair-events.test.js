@@ -8,7 +8,7 @@ function configured() { const c = JSON.parse(JSON.stringify(Config)); c.apiKeys.
 
 test('事件名稱和每個屬性值都只接受固定集合', () => {
   const events = Events.create(memory());
-  assert.equal(Object.keys(Events.ALLOWED).length, 23);
+  assert.equal(Object.keys(Events.ALLOWED).length, 27);
   for (const source of Events.VALUES.source) assert.deepEqual(events.track('paywall_shown', {source}), {source});
   for (const type of Events.VALUES.type) assert.deepEqual(events.track('pair_type_selected', {type}), {type});
   for (const section of Events.VALUES.section) assert.deepEqual(events.track('report_section_opened', {section}), {section});

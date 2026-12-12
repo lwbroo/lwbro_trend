@@ -266,3 +266,10 @@ table.records-table { min-width: 620px; }
 .pair-share-options { margin: 1rem 0; }
 .pair-funnel { width: 100%; font-size: .8rem; border-collapse: collapse; }
 .pair-funnel td, .pair-funnel th { text-align: left; padding: .35rem; border-bottom: 1px solid #ddd; }
+
+/* AI question input is disabled while quota/answer is loading. */
+#ai-qa-root form { display: grid; gap: 10px; margin: 12px 0; }
+#ai-qa-root button { min-height: 44px; margin: 4px 6px 4px 0; }
+#ai-qa-root form button { justify-self: start; }
+#ai-qa-root textarea { min-height: 100px; }
+#ai-qa-root article, #ai-qa-root [data-qa-answer] { border-top: 1px solid var(--grid); padding-top: 12px; margin-top: 12px; overflow-wrap: anywhere; }

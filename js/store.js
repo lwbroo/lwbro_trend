@@ -66,7 +66,7 @@ const Store = (() => {
     localStorage.removeItem(PROFILE_KEY);
     localStorage.removeItem(RECORDS_KEY);
     localStorage.removeItem(SYNC_KEY);
-    ['zwbz.pairs', 'zwbz.pairs.history', 'zwbz.pair.events', 'zwbz.pair.lateZi', 'zwbz.pair.monthSeen', 'zwbz.pair.access'].forEach(k => {
+    ['zwbz.aiQa.consent', 'zwbz.aiQa.history', 'zwbz.aiQa.quota', 'zwbz.pairs', 'zwbz.pairs.history', 'zwbz.pair.events', 'zwbz.pair.lateZi', 'zwbz.pair.monthSeen', 'zwbz.pair.access'].forEach(k => {
       localStorage.removeItem(k + NS);
     });
   }

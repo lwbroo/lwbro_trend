@@ -32,7 +32,7 @@ const PurchasesCore = (() => {
     const active = customerInfo.entitlements && customerInfo.entitlements.active;
     const ent = active && active[config.entitlementId];
     // 權限只認同一個 entitlement。退款或到期後 active 會空，不能單靠歷史交易續留。
-    if (!ent) return emptyAccess();
+    if (!ent || (ent.expirationDate && Date.parse(ent.expirationDate) <= Date.now())) return emptyAccess();
     const entProduct = ent.productIdentifier || ent.productId || '';
     const subs = Array.isArray(customerInfo.activeSubscriptions) ? customerInfo.activeSubscriptions : [];
     const purchased = new Set(customerInfo.allPurchasedProductIdentifiers || []);
@@ -41,7 +41,9 @@ const PurchasesCore = (() => {
     const lifetime = entProduct === lifetimeId
       || purchased.has(lifetimeId)
       || nons.some(t => t && (t.productIdentifier === lifetimeId || t.productId === lifetimeId));
-    return { plus: true, monthly, lifetime };
+    const access = { plus: true, monthly, lifetime };
+    if (monthly && entProduct === monthlyId && (ent.willRenew === false || !!ent.unsubscribeDetectedAt)) access.aiQaRevoked = true;
+    return access;
   }
 
   function classifyPurchaseError(err) {
@@ -168,7 +170,7 @@ const PurchasesCore = (() => {
         storage.setItem(cacheKey, JSON.stringify({
           plus: !!access.plus,
           monthly: !!access.monthly,
-          lifetime: !!access.lifetime
+          lifetime: !!access.lifetime, aiQaRevoked: !!access.aiQaRevoked
         }));
       } catch (e) { /* 快取寫不進去仍可用記憶體中的結果 */ }
     }
@@ -179,7 +181,7 @@ const PurchasesCore = (() => {
         if (!raw) return emptyAccess();
         const c = JSON.parse(raw);
         if (!c || typeof c !== 'object') return emptyAccess();
-        return { plus: !!c.plus, monthly: !!c.monthly, lifetime: !!c.lifetime };
+        return { plus: !!c.plus, monthly: !!c.monthly, lifetime: !!c.lifetime, aiQaRevoked: !!c.aiQaRevoked };
       } catch (e) { return emptyAccess(); }
     }
 
@@ -193,6 +195,7 @@ const PurchasesCore = (() => {
     function snapshot() {
       return {
         access: currentAccess(),
+        appUserID: customerInfo && customerInfo.originalAppUserId || '',
         configured: isConfigured(config),
         native: !!(env && env.native),
         online: !env || env.online !== false,
@@ -268,7 +271,7 @@ const PurchasesCore = (() => {
       });
     }
 
-    return { init, snapshot, loadOfferings, purchase, restore, paywall, feedback: (status) => feedback(status, config) };
+    return { init, snapshot, updateCustomerInfo: remember, loadOfferings, purchase, restore, paywall, feedback: (status) => feedback(status, config) };
   }
 
   return {

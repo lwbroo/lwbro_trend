@@ -86,7 +86,7 @@ const PairUI = (() => {
     return (
       '<div class="card">' +
         '<h2>合盤 <span class="hint">' + esc(store().counterLabel()) + '</span></h2>' +
-        '<p>輸入另一個人的生辰，先看免費預覽：整體等級、五行一句話，和一個最容易卡關的地方。對方資料只存在這台裝置。</p>' +
+        '<p>輸入另一個人的生辰，先看免費預覽：整體等級、五行一句話，和一個最容易卡關的地方。對方原始生辰只存在這台裝置。</p>' +
         (self ? '<p class="hint">本人：' + esc(self.name || '我') + '</p>' : '<p class="notice">請先到「設定」輸入自己的出生資料。</p>') +
         (people.length ? '<ul class="pair-people">' + rows + '</ul>' : '<p class="empty-hint">還沒有其他合盤對象。</p>') +
         '<div class="pair-actions">' +
@@ -107,7 +107,7 @@ const PairUI = (() => {
     return (
       '<form class="card" id="pair-form">' +
         '<h2>' + (editing ? '編輯合盤對象' : '新增另一個人') + '</h2>' +
-        '<p class="hint">請確認對方知情或同意；對方資料只存在你的手機，不會上傳。</p>' +
+        '<p class="hint">請確認對方知情或同意；對方原始生辰只存在你的手機，不會上傳。</p>' +
         '<div class="field-row"><span class="field-label">暱稱</span><input type="text" name="nickname" maxlength="20" value="' + esc(p.nickname || '') + '" placeholder="（選填，只存這台裝置）"></div>' +
         '<div class="field-row"><label for="pair-relation-type">關係類型</label><select id="pair-relation-type" name="relationType">' + IapConfig.pair.relationTypes.map(t => '<option value="' + esc(t.id) + '"' + ((p.relationType || 'general') === t.id ? ' selected' : '') + '>' + esc(t.label) + '</option>').join('') + '</select></div>' +
         '<div class="field-row"><span class="field-label">出生日期</span><input type="date" name="date" required min="1900-01-01" max="2100-12-31" value="' + esc(p.birthDate || '') + '"></div>' +
@@ -136,7 +136,7 @@ const PairUI = (() => {
           : '<button type="button" class="btn-primary" data-action="unlock">解鎖完整報告</button><button type="button" class="btn-ghost" data-action="export-locked">匯出完整報告</button>') +
         '<button type="button" class="btn-ghost" data-action="back">返回</button>' +
       '</div>';
-    return renderHome() + PairRender.renderResultHTML(state.result, a) + actions;
+    return renderHome() + PairRender.renderResultHTML(state.result, a) + (IapConfig.aiQa && IapConfig.aiQa.enabled ? '<button type="button" data-action="ai-qa">AI 問答</button>' : '') + actions;
   }
 
   function render() {
@@ -308,6 +308,7 @@ const PairUI = (() => {
   }
 
   async function onAction(action, id) {
+    if (action === 'ai-qa') { AiQaUI.open('pair', state.otherPerson); return; }
     if (action === 'start') {
       events().track('pair_start');
       state.view = 'form';
@@ -514,7 +515,7 @@ const PairUI = (() => {
     render();
   }
 
-  return { boot, render, refreshSettings, onTabOpen };
+  return { boot, render, refreshSettings, onTabOpen, openPaywall };
 })();
 
 if (typeof window !== 'undefined') window.PairUI = PairUI;

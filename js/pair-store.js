@@ -150,6 +150,14 @@ const PairStore = (() => {
     }
     function clearAllPairData() {
       Object.values(keys).forEach(key => storage.removeItem(key));
+      const qaKey = 'zwbz.aiQa.history' + ns;
+      try {
+        const records = JSON.parse(storage.getItem(qaKey) || '[]');
+        const remaining = records.filter(row => row.scope !== 'pair');
+        if (remaining.length) storage.setItem(qaKey, JSON.stringify(remaining));
+        else storage.removeItem(qaKey);
+      } catch (e) { storage.removeItem(qaKey); }
+      if (typeof window !== 'undefined') window.dispatchEvent(new Event('zwbz-pairs-cleared'));
     }
 
     function dump() {

@@ -1,3 +1,8 @@
+> 2026-12-12：月訂問答改用同一 Worker 的 `/qa`，預設停用；舊 `/chat` 回覆 403。
+> 本次尚未部署。新增 RevenueCat 伺服器資格檢查與 SQLite Durable Object 額度；
+> 啟用設定、身分限制、成本與審查事項見 [AI 問答交接](../docs/ai-qa-review.md)。
+> 以下是既有今日流運的歷史設定說明；舊 `/chat` 每日額度敘述不再適用。
+
 # 今日運勢 AI 解讀 Relay
 
 跟 `oauth-relay/` 同一個道理：前端是純靜態頁，API Key 不能放進前端
