@@ -12,6 +12,7 @@
 const IapConfig = {
   entitlementId: 'ziweibazi_plus',
   offeringId: 'default',
+  platformEnabled: { ios: true, android: false },
   subscriptionGroup: 'ziweibazi_plus',
   products: {
     monthly: {
@@ -78,6 +79,8 @@ const IapConfig = {
     android: ''
   },
   copy: {
+    // Android 對應 iOS 欄位；填妥且人工確認前維持停用。
+    android: { autoRenew: '', cancel: '', lifetimeNote: '', withdrawal: '', pricePending: '' },
     autoRenew: '這是每月自動續訂。訂閱期長為 1 個月。費用會向你的 Apple ID 收取。除非你在本期結束至少 24 小時前關閉自動續訂，否則會自動續訂；續訂費會在本期結束前 24 小時內收取。',
     cancel: '取消方式：開啟 iPhone「設定」，點最上方的姓名，進入「訂閱項目」，選擇這項訂閱後取消。也可以開啟下方的 Apple 訂閱管理頁。取消後仍可使用到本期結束。',
     lifetimeNote: '買斷為一次性購買，不會自動續訂，也不會每月扣款。',

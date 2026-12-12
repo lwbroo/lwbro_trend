@@ -47,7 +47,7 @@ const PairRender = (() => {
   function renderReportHTML(result, access) {
     if (!can(access,'report')) return '';
     const disclaimer=config().copy.reportDisclaimer;
-    const modules=(result.report || []).map(mod => '<details class="pair-module" data-report-section="' + esc(mod.id) + '" open><summary>' + esc(mod.title) + reviewBadge() + '</summary>' + paragraphs(mod.body.split(disclaimer).join('')) + '</details>').join('');
+    const modules=(result.report || []).map(mod => '<details class="pair-module" data-report-section="' + esc(mod.id) + '" open><summary>' + esc(mod.title) + reviewBadge() + '</summary>' + paragraphs((mod.id === 'questions' && mod.bullets ? mod.bullets.join('\n\n') : mod.body).split(disclaimer).join('')) + '</details>').join('');
     const months=can(access,'monthsSummary') ? '<section data-pair-months><h3>未來 12 個月</h3>' + (result.months || []).map(m => {
       const summary=esc(m.label)+' · '+esc(m.startsOn)+' · '+esc(m.tone);
       return can(access,'monthsDetail') ? '<details data-month-detail><summary>'+summary+'</summary><p>'+esc(m.text)+'</p>'+monthDetail(m)+'</details>' : '<p>'+summary+'<br>'+esc(m.text)+'</p>';
@@ -58,8 +58,13 @@ const PairRender = (() => {
     return '<article data-pair-report><p class="notice">'+esc(disclaimer)+'</p>'+modules+card+months+'<p class="hint">'+esc(disclaimer)+'</p></article>';
   }
 
+  function renderFunnelHTML(counts) {
+    if (!devMode()) return '';
+    const E = typeof PairEvents !== 'undefined' ? PairEvents : require('./pair-events.js');
+    return '<table class="pair-funnel" data-local-funnel><caption>本機事件計數</caption><tbody>' + E.FUNNEL.map(name => '<tr><th>' + esc(name) + '</th><td>' + esc(Number(counts && counts[name]) || 0) + '</td></tr>').join('') + '</tbody></table>';
+  }
   function renderResultHTML(result, access) {
-    return reviewHeader() + renderPreviewHTML(result) + renderReportHTML(result, access);
+    return reviewHeader() + renderPreviewHTML(result) + (can(access,'report') ? renderReportHTML(result, access) : '<section data-pair-lock><h3>完整報告</h3><p>解鎖後可以查看雙人相處章節。</p><button type="button" data-action="report-lock">查看合盤 Plus</button></section>');
   }
 
   function priceLine(model, priceString) {
@@ -89,7 +94,7 @@ const PairRender = (() => {
         '<ul>' + monthlyItems + '</ul>' +
         '<p>' + esc(model.copy.autoRenew) + '</p>' +
         '<p>' + esc(model.copy.cancel) + '</p>' +
-        '<p><a href="' + esc(model.links.manageSubscriptions) + '" target="_blank" rel="noopener">Apple 訂閱管理頁</a></p>' +
+        (model.isApple ? '<p><a href="' + esc(model.links.manageSubscriptions) + '" target="_blank" rel="noopener">Apple 訂閱管理頁</a></p>' : '') +
         '<h3>' + esc(model.lifetime.title) + '</h3>' +
         '<p>週期：' + esc(model.lifetime.periodLabel) + '</p>' +
         '<p data-pair-price="lifetime">' + esc(priceLine(model, model.lifetime.priceString)) + '</p>' +
@@ -99,7 +104,7 @@ const PairRender = (() => {
         '<p class="hint">' + esc(model.copy.reportDisclaimer) + '</p>' +
         '<p class="hint">' + esc(model.copy.previewDisclaimer) + '</p>' +
         '<p><a href="' + esc(model.links.terms) + '">使用條款</a> · <a href="' + esc(model.links.privacy) + '">隱私權政策</a></p>' +
-        '<p class="hint">問題與退款協助：<a href="mailto:' + esc(model.supportEmail) + '">' + esc(model.supportEmail) + '</a>。退款由 Apple 處理。</p>' +
+        '<p class="hint">問題與退款協助：<a href="mailto:' + esc(model.supportEmail) + '">' + esc(model.supportEmail) + '</a>。' + (model.isApple ? '退款由 Apple 處理。' : '') + '</p>' +
         buyBlock +
         '<div class="pair-actions">' +
           '<button type="button" class="btn-ghost" data-action="restore"' + restoreDisabled + '>還原購買</button>' +
@@ -122,7 +127,7 @@ const PairRender = (() => {
     return banner + body;
   }
 
-  return { can, devMode, esc, renderPreviewHTML, renderReportHTML, renderResultHTML, renderPaywallHTML, composeScreen };
+  return { renderFunnelHTML, can, devMode, esc, renderPreviewHTML, renderReportHTML, renderResultHTML, renderPaywallHTML, composeScreen };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = PairRender;

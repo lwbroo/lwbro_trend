@@ -35,7 +35,7 @@ const PairEvents = (() => {
     source: ['preview', 'limit', 'export', 'report-lock', 'month-lock', 'settings'],
     type: ['romantic', 'friend', 'family', 'work', 'general'],
     section: ['combo', 'together', 'stuck', 'aspects', 'elements', 'nayin', 'questions', 'rules',
-      'gods', 'day-palace', 'cross', 'communication', 'conflict', 'repair', 'timing', 'home'],
+      'strengths', 'elements-bidirectional', 'cross-pillars', 'gods', 'day-palace', 'cross', 'communication', 'conflict', 'repair', 'timing', 'home'],
     format: ['png', 'pdf'],
     product: ['monthly', 'lifetime'],
     plan: ['monthly', 'lifetime', 'plus'],

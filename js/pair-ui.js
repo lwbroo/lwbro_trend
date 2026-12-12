@@ -49,10 +49,15 @@ const PairUI = (() => {
       const cur = store().getLateZi();
       box.innerHTML = IapConfig.lateZi.modes.map(m =>
         '<label class="inline"><input type="radio" name="late-zi" value="' + esc(m.id) + '"' + (m.id === cur ? ' checked' : '') + '> ' + esc(m.label) + '</label>'
-      ).join('');
+      ).join('') + '<p class="hint">' + (IapConfig.lateZi.alignZiwei ? '八字與紫微使用同一種算法' : '晚子時設定影響八字日柱；紫微維持原本時辰算法。') + '</p>';
     }
     const plan = document.getElementById('pair-plan');
-    if (plan) plan.textContent = planLabel();
+    if (plan) {
+      plan.textContent = planLabel();
+      let tools=document.getElementById('pair-plan-tools');
+      if (!tools) { tools=document.createElement('div'); tools.id='pair-plan-tools'; plan.after(tools); }
+      tools.innerHTML='<button type="button" class="btn-ghost" data-action="settings-paywall">查看方案</button>' + PairRender.renderFunnelHTML(events().snapshot().counts);
+    }
     const restore = document.getElementById('pair-restore-btn');
     if (restore) {
       const model = PairPurchases.paywall();
@@ -343,6 +348,9 @@ const PairUI = (() => {
       await openResult(personFromProfile(self), other, other);
       return;
     }
+    if (action === 'report-lock') { await openPaywall('report-lock'); return; }
+    if (action === 'month-lock') { await openPaywall('month-lock'); return; }
+    if (action === 'settings-paywall') { await openPaywall('settings'); const pair=document.querySelector('[data-tab="pair"]'); if(pair) pair.click(); return; }
     if (action === 'unlock') { await openPaywall('preview'); return; }
     if (action === 'open-limit-paywall') {
       const form = document.getElementById('pair-form');
@@ -404,7 +412,7 @@ const PairUI = (() => {
   function onClick(ev) {
     const btn = ev.target.closest('[data-action]');
     if (!btn) return;
-    if (btn.closest('#pair-root') || btn.id === 'pair-restore-btn' || btn.id === 'pair-delete-all') {
+    if (btn.closest('#pair-root') || btn.id === 'pair-restore-btn' || btn.id === 'pair-delete-all' || btn.dataset.action === 'settings-paywall') {
       ev.preventDefault();
       if (btn.id === 'pair-delete-all' || btn.dataset.action === 'delete-all-pairs') {
         if (!confirm('刪除全部合盤對象、暱稱與合盤紀錄？你自己的出生資料不會被刪掉。')) return;
