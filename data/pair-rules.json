@@ -1645,6 +1645,825 @@
           "note": ""
         }
       }
+    },
+    "communication": {
+      "比肩": {
+        "id": "depth-communication-0",
+        "when": {
+          "god": [
+            "比肩"
+          ]
+        },
+        "text": "傾向先談共同想法，可以留時間讓彼此說完。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "劫財": {
+        "id": "depth-communication-1",
+        "when": {
+          "god": [
+            "劫財"
+          ]
+        },
+        "text": "容易同時想帶頭，可以先輪流說出重點。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "食神": {
+        "id": "depth-communication-2",
+        "when": {
+          "god": [
+            "食神"
+          ]
+        },
+        "text": "傾向從輕鬆的小事開聊，可以分享具體感受。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "傷官": {
+        "id": "depth-communication-3",
+        "when": {
+          "god": [
+            "傷官"
+          ]
+        },
+        "text": "容易直接提出新想法，可以先問對方想聽什麼。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "正財": {
+        "id": "depth-communication-4",
+        "when": {
+          "god": [
+            "正財"
+          ]
+        },
+        "text": "傾向談具體安排，可以先確認日常分工。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "偏財": {
+        "id": "depth-communication-5",
+        "when": {
+          "god": [
+            "偏財"
+          ]
+        },
+        "text": "傾向保留彈性，可以先說明臨時調整的原因。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "正官": {
+        "id": "depth-communication-6",
+        "when": {
+          "god": [
+            "正官"
+          ]
+        },
+        "text": "傾向先確認責任，可以先講清楚彼此期待。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "七殺": {
+        "id": "depth-communication-7",
+        "when": {
+          "god": [
+            "七殺"
+          ]
+        },
+        "text": "容易想快點決定，可以先問對方需要哪些資訊。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "正印": {
+        "id": "depth-communication-8",
+        "when": {
+          "god": [
+            "正印"
+          ]
+        },
+        "text": "傾向先照應感受，可以先問對方希望怎麼被支持。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "偏印": {
+        "id": "depth-communication-9",
+        "when": {
+          "god": [
+            "偏印"
+          ]
+        },
+        "text": "傾向先想一想，可以約定稍後再回應的時間。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      }
+    },
+    "conflict": {
+      "比肩": {
+        "id": "depth-conflict-0",
+        "when": {
+          "god": [
+            "比肩"
+          ]
+        },
+        "text": "容易各守自己的步調，可以先分開整理重點。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "劫財": {
+        "id": "depth-conflict-1",
+        "when": {
+          "god": [
+            "劫財"
+          ]
+        },
+        "text": "容易在時間分配上拉扯，可以先約好輪替方式。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "食神": {
+        "id": "depth-conflict-2",
+        "when": {
+          "god": [
+            "食神"
+          ]
+        },
+        "text": "容易把不舒服先擱著，可以挑一件小事說清楚。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "傷官": {
+        "id": "depth-conflict-3",
+        "when": {
+          "god": [
+            "傷官"
+          ]
+        },
+        "text": "容易先指出問題，可以先說明希望一起改善什麼。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "正財": {
+        "id": "depth-conflict-4",
+        "when": {
+          "god": [
+            "正財"
+          ]
+        },
+        "text": "容易在安排改動時卡住，可以先確認誰負責。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "偏財": {
+        "id": "depth-conflict-5",
+        "when": {
+          "god": [
+            "偏財"
+          ]
+        },
+        "text": "容易臨時改變安排，可以先對過費用怎麼分攤。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "正官": {
+        "id": "depth-conflict-6",
+        "when": {
+          "god": [
+            "正官"
+          ]
+        },
+        "text": "容易在規則不同時僵住，可以先聽彼此的理由。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "七殺": {
+        "id": "depth-conflict-7",
+        "when": {
+          "god": [
+            "七殺"
+          ]
+        },
+        "text": "容易在趕進度時緊繃，可以先暫停再談下一步。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "正印": {
+        "id": "depth-conflict-8",
+        "when": {
+          "god": [
+            "正印"
+          ]
+        },
+        "text": "容易因照顧方式不同卡住，可以先詢問需要。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "偏印": {
+        "id": "depth-conflict-9",
+        "when": {
+          "god": [
+            "偏印"
+          ]
+        },
+        "text": "容易各自在心裡推想，可以先確認原話的意思。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      }
+    },
+    "repair": {
+      "比肩": {
+        "id": "depth-repair-0",
+        "when": {
+          "god": [
+            "比肩"
+          ]
+        },
+        "text": "可以先各選一件願意調整的小事，再一起對過。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "劫財": {
+        "id": "depth-repair-1",
+        "when": {
+          "god": [
+            "劫財"
+          ]
+        },
+        "text": "可以先讓彼此輪流選擇，再約定共同確認。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "食神": {
+        "id": "depth-repair-2",
+        "when": {
+          "god": [
+            "食神"
+          ]
+        },
+        "text": "可以先用一個具體例子，說明需要的支持。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "傷官": {
+        "id": "depth-repair-3",
+        "when": {
+          "god": [
+            "傷官"
+          ]
+        },
+        "text": "可以先重述聽到的重點，再補上自己的感受。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "正財": {
+        "id": "depth-repair-4",
+        "when": {
+          "god": [
+            "正財"
+          ]
+        },
+        "text": "可以先重新確認日常分工，再談下一步。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "偏財": {
+        "id": "depth-repair-5",
+        "when": {
+          "god": [
+            "偏財"
+          ]
+        },
+        "text": "可以先列出可調整的部分，再一起做決定。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "正官": {
+        "id": "depth-repair-6",
+        "when": {
+          "god": [
+            "正官"
+          ]
+        },
+        "text": "可以先把期待改成具體請求，再確認是否可行。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "七殺": {
+        "id": "depth-repair-7",
+        "when": {
+          "god": [
+            "七殺"
+          ]
+        },
+        "text": "可以先放慢語速，再問現在最需要處理什麼。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "正印": {
+        "id": "depth-repair-8",
+        "when": {
+          "god": [
+            "正印"
+          ]
+        },
+        "text": "可以先確認對方的選擇，再提供適量協助。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "偏印": {
+        "id": "depth-repair-9",
+        "when": {
+          "god": [
+            "偏印"
+          ]
+        },
+        "text": "可以先給彼此整理空間，再約好回來談的時間。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      }
+    },
+    "branchNotes": {
+      "liuhe": {
+        "id": "depth-branch-liuhe",
+        "when": {
+          "relation": [
+            "liuhe"
+          ]
+        },
+        "text": "日支有六合的傳統分類，傾向靠近，可以先說出彼此需要。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "duili": {
+        "id": "depth-branch-duili",
+        "when": {
+          "relation": [
+            "duili"
+          ]
+        },
+        "text": "日支呈對立的傳統分類，容易步調不同，可以先對過期待。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "sanhe": {
+        "id": "depth-branch-sanhe",
+        "when": {
+          "relation": [
+            "sanhe"
+          ]
+        },
+        "text": "日支有三合的傳統分類，傾向互相支援，可以先約好分工。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "xing": {
+        "id": "depth-branch-xing",
+        "when": {
+          "relation": [
+            "xing"
+          ]
+        },
+        "text": "日支有刑的傳統分類，小事容易卡住，可以先確認原意。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "hai": {
+        "id": "depth-branch-hai",
+        "when": {
+          "relation": [
+            "hai"
+          ]
+        },
+        "text": "日支有害的傳統分類，容易誤會好意，可以先問需要什麼。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "none": {
+        "id": "depth-branch-none",
+        "when": {
+          "relation": [
+            "none"
+          ]
+        },
+        "text": "日支沒有特別關係的傳統分類，可以先由日常安排找共同節奏。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      }
+    },
+    "strengths": [
+      {
+        "id": "depth-strength-elements",
+        "when": {
+          "r1": [
+            "same",
+            "a_sheng_b",
+            "b_sheng_a"
+          ]
+        },
+        "text": "五行方向比較貼近，適合一起完成說好的小事。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      {
+        "id": "depth-strength-stems",
+        "when": {
+          "r3": [
+            "he"
+          ]
+        },
+        "text": "日干有相合的傳統分類，傾向願意靠近，可以先交換想法。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      {
+        "id": "depth-strength-years",
+        "when": {
+          "r4": [
+            "liuhe",
+            "sanhe"
+          ]
+        },
+        "text": "年支有相合的傳統分類，背景節奏比較近，可以先找共同習慣。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      {
+        "id": "depth-strength-default",
+        "when": {},
+        "text": "相合分類不明顯時，可以先用一件小事練習互相配合。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      }
+    ],
+    "depth": {
+      "strengths-title": {
+        "id": "depth-template-strengths-title",
+        "when": {},
+        "text": "相處優勢",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "communication-title": {
+        "id": "depth-template-communication-title",
+        "when": {},
+        "text": "溝通與衝突風格",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "elements-title": {
+        "id": "depth-template-elements-title",
+        "when": {},
+        "text": "雙向五行互補",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "gods-title": {
+        "id": "depth-template-gods-title",
+        "when": {},
+        "text": "十神互動",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "palace-title": {
+        "id": "depth-template-palace-title",
+        "when": {},
+        "text": "日柱／夫妻宮",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "branch-title": {
+        "id": "depth-template-branch-title",
+        "when": {},
+        "text": "日支互動",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "cross-title": {
+        "id": "depth-template-cross-title",
+        "when": {},
+        "text": "跨柱相合與關係",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "timing-title": {
+        "id": "depth-template-timing-title",
+        "when": {},
+        "text": "時間點摘要",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "communication-prefix": {
+        "id": "depth-template-communication-prefix",
+        "when": {},
+        "text": "溝通：你{a}對方{b}",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "conflict-prefix": {
+        "id": "depth-template-conflict-prefix",
+        "when": {},
+        "text": "卡住時：你{a}對方{b}",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "repair-prefix": {
+        "id": "depth-template-repair-prefix",
+        "when": {},
+        "text": "修復：你{a}對方{b}",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "god-day": {
+        "id": "depth-template-god-day",
+        "when": {},
+        "text": "日干互看：你看對方為{a}；對方看你為{b}。可以先用實際相處確認感受。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "god-background": {
+        "id": "depth-template-god-background",
+        "when": {},
+        "text": "年干／月干對日主：你看對方為{a}；對方看你為{b}。可以先聊聊各自的生活習慣。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "god-hidden": {
+        "id": "depth-template-god-hidden",
+        "when": {},
+        "text": "日支藏干本氣互看：你看對方為{a}；對方看你為{b}。可以先確認安定感來自哪些小事。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "palace-hidden": {
+        "id": "depth-template-palace-hidden",
+        "when": {},
+        "text": "日支藏干本氣的十神：你看對方為{a}；對方看你為{b}。可以先說出需要的照應。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "palace-cross": {
+        "id": "depth-template-palace-cross",
+        "when": {},
+        "text": "日支與對方其他柱的傳統分類：{items}可以先挑一項對過期待。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "palace-no-cross": {
+        "id": "depth-template-palace-no-cross",
+        "when": {},
+        "text": "日支與對方其他柱沒有明顯相合或拉扯的分類，可以先確認彼此的相處節奏。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "element-a": {
+        "id": "depth-template-element-a",
+        "when": {},
+        "text": "對方補你：{items}可以先觀察彼此在日常安排中的支援。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "element-b": {
+        "id": "depth-template-element-b",
+        "when": {},
+        "text": "你補對方：{items}可以先問對方希望獲得哪種支持。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "element-fill": {
+        "id": "depth-template-element-fill",
+        "when": {},
+        "text": "{items}傾向補足偏少的部分。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "element-no-fill": {
+        "id": "depth-template-element-no-fill",
+        "when": {},
+        "text": "沒有明顯補足偏少的分類。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "element-combined": {
+        "id": "depth-template-element-combined",
+        "when": {},
+        "text": "合起來的五行：{low}；{high}。可以先留意彼此節奏，不作生活決策結論。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "element-low": {
+        "id": "depth-template-element-low",
+        "when": {},
+        "text": "{items}比較偏少",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "element-high": {
+        "id": "depth-template-element-high",
+        "when": {},
+        "text": "{items}比較偏旺",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "element-no-low": {
+        "id": "depth-template-element-no-low",
+        "when": {},
+        "text": "沒有明顯偏少",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "element-no-high": {
+        "id": "depth-template-element-no-high",
+        "when": {},
+        "text": "沒有明顯偏旺",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "missing": {
+        "id": "depth-template-missing",
+        "when": {},
+        "text": "缺時柱，依賴時柱的部分省略，可以先由已知的年、月、日柱聊起。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "cross-stems": {
+        "id": "depth-template-cross-stems",
+        "when": {},
+        "text": "跨柱天干相合：{items}",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "cross-branches": {
+        "id": "depth-template-cross-branches",
+        "when": {},
+        "text": "跨柱地支傳統分類：{items}",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "cross-stem-item": {
+        "id": "depth-template-cross-stem-item",
+        "when": {},
+        "text": "你的{a}干與對方{b}干相合。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "cross-branch-item": {
+        "id": "depth-template-cross-branch-item",
+        "when": {},
+        "text": "你的{a}支與對方{b}支為{relation}。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "cross-none-stems": {
+        "id": "depth-template-cross-none-stems",
+        "when": {},
+        "text": "沒有明顯跨柱天干相合的分類，可以先對過彼此期待。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "cross-none-branches": {
+        "id": "depth-template-cross-none-branches",
+        "when": {},
+        "text": "沒有明顯跨柱地支關係的分類，可以先觀察日常步調。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "cross-scope": {
+        "id": "depth-template-cross-scope",
+        "when": {},
+        "text": "此處整理部分跨柱分類，不以出現多寡改變整體類別。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "palace-cross-item": {
+        "id": "depth-template-palace-cross-item",
+        "when": {},
+        "text": "你的日支與對方{pillar}支為{relation}。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "palace-reverse-item": {
+        "id": "depth-template-palace-reverse-item",
+        "when": {},
+        "text": "對方日支與你的{pillar}支為{relation}。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "month-smooth": {
+        "id": "depth-template-month-smooth",
+        "when": {},
+        "text": "比較順的月份：{items}。適合一起完成已說好的小事。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "month-tense": {
+        "id": "depth-template-month-tense",
+        "when": {},
+        "text": "比較需要多溝通的月份：{items}。可以先用一句話對過再決定。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "month-no-smooth": {
+        "id": "depth-template-month-no-smooth",
+        "when": {},
+        "text": "這段期間沒有特別標成順的月份，可以按各自步調配合。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "month-no-tense": {
+        "id": "depth-template-month-no-tense",
+        "when": {},
+        "text": "這段期間沒有特別標成需多溝通的月份，仍可以先對過期待。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      },
+      "month-scope": {
+        "id": "depth-template-month-scope",
+        "when": {},
+        "text": "月份以月柱更換為界；這是傳統分類，可以先當作每月對話的起點。",
+        "reviewed": false,
+        "note": "",
+        "types": "*"
+      }
     }
   }
 }

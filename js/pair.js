@@ -182,7 +182,7 @@ const Pair = (() => {
     };
 
     const report = [
-      { id: 'combo', title: '你們的組合', body: C.r1Line(r1) + (twin ? C.SAME_CHART : '') },
+      { id: 'combo', title: '你們的組合', body: C.r1Line(r1) },
       { id: 'together', title: '合在哪', body: C.typed(relationType, 'strength', C.togetherLine(r1, r3, r4)) },
       { id: 'stuck', title: '容易卡在哪', body: C.typed(relationType, 'friction', '日支關係：' + C.R2_LABEL[r2] + '。' + C.godSentence(godA) + C.godSentence(godB) + C.LET_STEP) },
       { id: 'aspects', title: '溝通、生活資源、家庭', body: C.talkLine(godA) + C.moneyLine(godA, godB) + C.typed(relationType, 'home', C.homeLine(godA, godB)) },
@@ -193,6 +193,8 @@ const Pair = (() => {
     ];
 
     const months = buildMonths(dayA.gan, dayB.gan, now, dayA.zhi, dayB.zhi);
+    const Sections = typeof PairSections !== 'undefined' ? PairSections : require('./pair-sections.js');
+    report.push(...Sections.build({chartA,chartB,dayA,dayB,godA,godB,r1,r2,r3,r4,missing,relationType,months,totA,totB}));
     const digest = months[0]
       ? { label: months[0].label, tone: months[0].tone, text: C.digestLine(months[0].label, months[0].tone) }
       : null;

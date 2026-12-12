@@ -94,7 +94,7 @@ test('未設定時付費牆是尚未開放購買，而且沒有購買按鈕', ()
 
 test('畫面原始碼不寫死價格與 product id', () => {
   const files = [
-    'js/pair-ui.js', 'js/pair-render.js', 'js/purchases.js', 'js/app.js', 'index.html', 'terms.html'
+    'js/pair-ui.js', 'js/pair-render.js', 'js/pair-export.js', 'js/pair-copy.js', 'js/pair-sections.js', 'js/pair-form.js', 'js/pair-rules-data.js', 'js/purchases.js', 'js/app.js', 'index.html', 'terms.html'
   ];
   const src = files.map(f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8')).join('\n');
   assert.equal(src.includes('NT$'), false);

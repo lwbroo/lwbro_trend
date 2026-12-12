@@ -50,6 +50,9 @@ const PairSections = (() => {
   }
   function communication(ctx) {
     const paragraphs = ['communication', 'conflict', 'repair'].map(table => {
+      const typedKey = { communication: 'talk', conflict: 'conflict', repair: 'repair' }[table];
+      const typed = D.sentences.relationTypes[ctx.relationType];
+      if (typed && typed[typedKey]) return typed[typedKey].text;
       const a = select(table, ctx.godA, ctx.relationType).text;
       const b = select(table, ctx.godB, ctx.relationType).text;
       return text(table + '-prefix', { a, b });

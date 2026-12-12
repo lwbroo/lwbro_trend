@@ -42,7 +42,7 @@ test('雲端同步組裝的內容沒有合盤鍵，合盤模組不發 fetch', ()
   const payload = sync.slice(sync.indexOf('function payload'), sync.indexOf('async function connect'));
   assert.equal(payload.includes('zwbz.pairs'), false);
   assert.equal(payload.includes('pairs'), false);
-  const files = ['pair.js', 'pair-ui.js', 'pair-store.js', 'pair-render.js', 'pair-export.js', 'pair-events.js'];
+  const files = fs.readdirSync(path.join(__dirname,'../js')).filter(name => /^pair(?:-.*)?\.js$/.test(name));
   files.forEach(name => {
     const src = fs.readFileSync(path.join(__dirname, '../js', name), 'utf8');
     assert.equal(src.includes('fetch('), false, name);
