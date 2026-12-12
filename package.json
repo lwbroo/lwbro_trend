@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "build:purchases": "esbuild js/native/purchases-entry.js --bundle --format=iife --outfile=js/vendor/purchases-capacitor.js",
-    "build:www": "npm run build:purchases && rm -rf www && mkdir -p www && cp -r index.html privacy.html terms.html css js vendor www/ && node scripts/apply-iap-keys.js",
+    "build:www": "npm run build:purchases && node scripts/copy-vendor.js && rm -rf www && mkdir -p www && cp -r index.html privacy.html terms.html css js vendor www/ && node scripts/apply-iap-keys.js",
     "sync": "npm run build:www && npx cap sync",
     "test": "node --test ./test/*.test.js"
   },
@@ -15,11 +15,12 @@
     "@capacitor/cli": "^8.4.1",
     "@capacitor/core": "^8.4.1",
     "@capacitor/ios": "^8.4.1",
-    "@revenuecat/purchases-capacitor": "15.2.0"
+    "@revenuecat/purchases-capacitor": "15.2.0",
+    "iztro": "2.5.8",
+    "lunar-javascript": "1.7.7"
   },
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",
-    "esbuild": "^0.28.1",
-    "lunar-javascript": "1.7.7"
+    "esbuild": "^0.28.1"
   }
 }

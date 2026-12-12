@@ -176,7 +176,7 @@ const Pair = (() => {
 
     const preview = {
       level: grade.level,
-      reason: twin ? C.SAME_CHART : grade.reason,
+      reason: grade.reason,
       wuxingLine: C.r1Line(r1),
       dayBranchLine: '日支關係：' + C.R2_LABEL[r2] + '。',
       friction: C.friction(r2, godA),

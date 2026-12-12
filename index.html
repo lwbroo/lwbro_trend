@@ -359,6 +359,7 @@ Promise.all([
   .then(() => loadScript(['js/pair-export.js']))
   .then(() => loadScript(['js/purchases-core.js']))
   .then(() => loadScript(['js/pair-render.js']))
+  .then(() => loadScript(['js/pair-form.js']))
   .then(() => {
     const cap = window.Capacitor;
     const native = cap && cap.isNativePlatform && cap.isNativePlatform();

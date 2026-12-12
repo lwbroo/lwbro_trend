@@ -38,7 +38,7 @@ a { color: var(--accent-dark); }
 .app-header h1 { font-size: 1.25rem; }
 .app-header h1 .sub { font-size: 0.85rem; color: var(--muted); font-weight: normal; margin-left: 6px; }
 .profile-chip { font-size: 0.8rem; color: var(--ink-2); background: var(--page); border: 1px solid var(--grid); border-radius: 99px; padding: 2px 12px; }
-.tabs { display: flex; gap: 2px; max-width: 1080px; margin: 10px auto 0; overflow-x: auto; }
+.tabs { display: flex; flex-wrap: wrap; gap: 2px; max-width: 1080px; margin: 10px auto 0; }
 .tab {
   border: none; background: none; cursor: pointer;
   font-size: 0.95rem; color: var(--ink-2);
@@ -129,6 +129,7 @@ label.inline { margin-right: 14px; }
 button:disabled { opacity: 0.55; cursor: not-allowed; }
 .oss-license { white-space: pre-wrap; font-size: 0.72rem; line-height: 1.45; color: var(--ink-2); background: var(--page); padding: 10px; border-radius: 8px; overflow: auto; max-height: 240px; }
 #pair-settings-card h3 { margin-top: 12px; }
+#pair-paywall { scroll-margin-top: 96px; }
 #pair-late-zi { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
 
 /* 標籤 chips */

@@ -20,7 +20,7 @@
 
 ## 為什麼需要網路權限
 App 需要網路存取來：
-- 排盤引擎（lunar-javascript／iztro）已經內建在 App 裡，不需要網路
+- 排盤引擎（lunar-javascript 1.7.7、iztro 2.5.8）檔案在 App 內的 vendor/，隨安裝包一起打包，排盤不需要網路。CDN 只是檔案遺失時的備援
 - 「今日運勢」與「AI 問答」需要呼叫後端（Cloudflare Worker）取得 AI 生成內容
 - 「雲端同步」（選用）需要呼叫 GitHub API
 

@@ -9,7 +9,7 @@ const PairUI = (() => {
   let bound = false;
 
   function fresh() {
-    return { view: 'home', editingId: null, result: null, paywall: false, paywallSource: 'preview', banner: '', showExport: false };
+    return { view: 'home', editingId: null, result: null, paywall: false, paywallSource: 'preview', banner: '', showExport: false, draft: null, scrollPaywall: false };
   }
   function store() { return PairStore.browser; }
   function events() { return PairEvents.browser; }
@@ -87,7 +87,9 @@ const PairUI = (() => {
         '<div class="pair-actions">' +
           '<button type="button" class="btn-primary" data-action="start"' + (self ? '' : ' disabled') + '>開始合盤</button>' +
         '</div>' +
-        (gate.code === 'limit' ? '<p class="hint">免費最多 ' + IapConfig.freePersonLimit + ' 位（含本人）。</p>' : '') +
+        (gate.code === 'limit'
+          ? '<p class="hint">免費最多 ' + IapConfig.freePersonLimit + ' 位（含本人）。</p><button type="button" class="btn-primary" data-action="open-limit-paywall">看合盤 Plus</button>'
+          : '') +
       '</div>' +
       (history ? '<div class="card"><h2>合盤紀錄</h2><ul>' + history + '</ul></div>' : '')
     );
@@ -95,7 +97,7 @@ const PairUI = (() => {
 
   function renderForm() {
     const editing = state.editingId ? store().get(state.editingId) : null;
-    const p = editing || {};
+    const p = state.draft || editing || {};
     const atLimit = !editing && store().canAdd().code === 'limit';
     return (
       '<form class="card" id="pair-form">' +
@@ -109,9 +111,9 @@ const PairUI = (() => {
           '<label class="inline"><input type="radio" name="gender" value="男"' + (p.gender === '男' ? ' checked' : '') + '> 男</label>' +
           '<label class="inline"><input type="radio" name="gender" value="女"' + (p.gender === '女' ? ' checked' : '') + '> 女</label>' +
         '</div>' +
-        '<div class="field-row"><label class="inline"><input type="checkbox" name="consent" required> 我已確認對方知情或同意，或我只輸入不可識別資料</label></div>' +
-        (editing ? '' : '<div class="field-row"><label class="inline"><input type="checkbox" name="save"' + (atLimit ? '' : ' checked') + (atLimit ? ' disabled' : '') + '> 儲存到我的檔案</label></div>') +
-        (atLimit ? '<p class="notice">免費最多保存 ' + IapConfig.freePersonLimit + ' 位（含本人）。這次仍可看預覽，但不會新增存檔。</p>' : '') +
+        '<div class="field-row"><label class="inline"><input type="checkbox" name="consent"' + (p.consent ? ' checked' : '') + '> 我已確認對方知情或同意，或我只輸入不可識別資料</label></div>' +
+        (editing ? '' : '<div class="field-row"><label class="inline"><input type="checkbox" name="save"' + (p.save === false || atLimit ? '' : ' checked') + '> 儲存到我的檔案</label></div>') +
+        (atLimit ? '<p class="notice">免費最多保存 ' + IapConfig.freePersonLimit + ' 位（含本人）。這次仍可看預覽，但不會新增存檔。</p><button type="button" class="btn-primary" data-action="open-limit-paywall">看合盤 Plus</button>' : '') +
         '<div class="pair-actions"><button type="submit" class="btn-primary">看預覽</button><button type="button" class="btn-ghost" data-action="back">返回</button></div>' +
       '</form>'
     );
@@ -139,6 +141,11 @@ const PairUI = (() => {
     if (state.view === 'result' && state.result) body = renderResult();
     root.innerHTML = banner + body;
     refreshSettings();
+    if (state.scrollPaywall) {
+      state.scrollPaywall = false;
+      const wall = document.getElementById('pair-paywall');
+      if (wall && wall.scrollIntoView) wall.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }
 
   function readForm(form) {
@@ -149,32 +156,25 @@ const PairUI = (() => {
       birthDate: form.elements.date.value,
       birthTime: unknown ? null : form.elements.time.value,
       unknownTime: unknown,
-      gender: genderEl ? genderEl.value : ''
+      gender: genderEl ? genderEl.value : '',
+      consent: !!form.elements.consent.checked,
+      save: !!(form.elements.save && form.elements.save.checked)
     };
   }
 
   async function onSave(form) {
     const person = readForm(form);
-    if (!form.elements.consent.checked) {
-      state.banner = '請先勾選已確認對方知情或同意';
+    const step = PairForm.afterValidation(person, Pair.validateBirth(person, new Date()), { missingSelf: !selfProfile() });
+    state.draft = step.draft;
+    state.banner = step.banner;
+    if (!step.ok) {
       render();
       return;
     }
-    events().track('pair_consent_checked');
+    if (person.consent) events().track('pair_consent_checked');
     const self = selfProfile();
-    if (!self) {
-      state.banner = '請先到「設定」輸入自己的出生資料';
-      render();
-      return;
-    }
-    const check = Pair.validateBirth(person, new Date());
-    if (!check.ok) {
-      state.banner = check.message;
-      render();
-      return;
-    }
     let stored = null;
-    const wantSave = !state.editingId && form.elements.save && form.elements.save.checked && !form.elements.save.disabled;
+    const wantSave = !state.editingId && person.save;
     if (state.editingId) {
       const updated = store().update(state.editingId, person);
       if (!updated.ok) { state.banner = updated.message || '無法更新'; render(); return; }
@@ -185,6 +185,7 @@ const PairUI = (() => {
         events().track('profile_limit_hit');
         state.paywall = true;
         state.paywallSource = 'limit';
+        state.scrollPaywall = true;
         events().track('paywall_shown', { source: 'limit' });
         state.banner = '免費最多保存 ' + IapConfig.freePersonLimit + ' 位（含本人）。這次仍可看預覽，但不會新增存檔。';
       } else if (!added.ok) {
@@ -220,6 +221,7 @@ const PairUI = (() => {
     state.paywall = true;
     state.paywallSource = source;
     events().track('paywall_shown', { source });
+    state.scrollPaywall = true;
     try { await PairPurchases.loadOfferings(); } catch (e) { /* 沒有商品就維持降級文案 */ }
     render();
   }
@@ -301,6 +303,7 @@ const PairUI = (() => {
       events().track('pair_start');
       state.view = 'form';
       state.editingId = null;
+      state.draft = null;
       state.paywall = false;
       state.banner = '';
       render();
@@ -309,6 +312,7 @@ const PairUI = (() => {
     if (action === 'back') {
       state.view = 'home';
       state.editingId = null;
+      state.draft = null;
       state.paywall = false;
       state.result = null;
       state.banner = '';
@@ -318,6 +322,7 @@ const PairUI = (() => {
     if (action === 'edit') {
       state.view = 'form';
       state.editingId = id;
+      state.draft = null;
       state.banner = '';
       render();
       return;
@@ -340,6 +345,11 @@ const PairUI = (() => {
       return;
     }
     if (action === 'unlock') { await openPaywall('preview'); return; }
+    if (action === 'open-limit-paywall') {
+      events().track('profile_limit_hit');
+      await openPaywall('limit');
+      return;
+    }
     if (action === 'export-locked') { await openPaywall('export'); return; }
     if (action === 'close-paywall') {
       state.paywall = false;

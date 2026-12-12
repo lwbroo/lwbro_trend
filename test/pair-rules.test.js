@@ -91,6 +91,9 @@ test('相同生辰、缺時柱、流月會隨月份改變', () => {
   const twin = Pair.analyze(dated('1991-05-05', '女'), dated('1991-05-05', '女'), { lateZiMode: 'same-day', now: NOW });
   assert.equal(twin.sameChart, true);
   assert.match(twin.preview.sameChartNote, /生辰相同/);
+  assert.equal(twin.preview.reason.includes('生辰相同'), false);
+  const previewHtml = require('../js/pair-render.js').renderPreviewHTML(twin);
+  assert.equal(previewHtml.split('兩人的生辰相同').length - 1, 1);
 
   const unknown = Pair.analyze(
     dated('1991-05-05'),
