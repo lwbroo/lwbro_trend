@@ -148,3 +148,5 @@ Apple 送審會要求逐項回答蒐集了哪些資料類型，照 `privacy.html
    Console 裡的即時規格為準
 4. **年齡分級問卷**、**App 隱私 questionnaire**——上面表格是對照建議，實際要在
    Console 裡逐題勾選
+
+免費存檔預設：本人與對方共三位（IapConfig.freeLimit.value=3、countsSelf=true）。若改為「對方三位」，需同步此頁與 app-review-notes.md 的人數說明，既有檔案保留。

@@ -51,9 +51,11 @@ const IapConfig = {
     manageSubscriptions: 'https://apps.apple.com/account/subscriptions'
   },
   supportEmail: 'kurt.chiang@gmail.com',
-  freePersonLimit: 3,
+  freeLimit: { value: 3, countsSelf: true },
+  get freePersonLimit() { return this.freeLimit.value; },
   lateZi: {
     defaultMode: 'same-day',
+    alignZiwei: false,
     modes: [
       { id: 'same-day', label: '23:00–23:59 的日柱算當天（預設，與目前排盤相同）' },
       { id: 'next-day', label: '23:00–23:59 的日柱算次日' }

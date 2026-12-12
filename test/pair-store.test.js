@@ -107,3 +107,20 @@ test('超出範圍與未來日期使用固定句子，不回顯輸入', () => {
   const bad = Pair.validateBirth({ birthDate: '2020-02-31', birthTime: '08:00', gender: '男' }, now);
   assert.equal(bad.message, '日期無法使用');
 });
+
+test('免費兩種計數算法、降低上限不刪資料與 UI 文字', () => {
+  [true,false].forEach(countsSelf=>{
+    const m=new Map();const mem={getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};
+    const opt={hasSelf:()=>true,hasPlus:()=>false,freeLimit:{value:3,countsSelf},validate:()=>({ok:true})};
+    const s=PairStore.create(mem,opt);const max=countsSelf?2:3;
+    for(let i=0;i<max;i++) assert.equal(s.add({birthDate:'1980-01-01'}).ok,true);
+    assert.equal(s.add({birthDate:'1980-01-01'}).code,'limit');
+    const lower=PairStore.create(mem,{...opt,freeLimit:{value:1,countsSelf}});
+    assert.equal(lower.list().length,max);assert.equal(lower.canAdd().code,'limit');
+    assert.equal(PairStore.create(mem,{...opt,hasPlus:()=>true}).canAdd().ok,true);
+    assert.equal(PairStore.create(mem,{...opt,hasSelf:()=>false}).canAdd().code,'need-self');
+  });
+  assert.equal(PairStore.limitLabel({value:3,countsSelf:true}),'免費最多 3 位（含本人）');
+  assert.equal(PairStore.limitLabel({value:3,countsSelf:false}),'免費最多保存 3 位對方');
+  const cfg=require('../js/iap-config.js');assert.equal(cfg.freeLimit.countsSelf,true);assert.equal(cfg.freePersonLimit,cfg.freeLimit.value);
+});

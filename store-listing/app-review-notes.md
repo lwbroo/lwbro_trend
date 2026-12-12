@@ -58,3 +58,5 @@ https://lwbroo.github.io/lwbro_trend/privacy.html（有聯絡信箱）
   差別只有購買：網頁沒有 IAP，會顯示「請在 App 內購買」或「尚未開放購買」，不會導到外部付款。
 - 如果審核對命理/占卜類內容的分級有疑問，歡迎進一步聯絡
   kurt.chiang@gmail.com 說明
+
+免費存檔由 IapConfig.freeLimit 決定，預設本人與對方共三位；countsSelf=false 時只計對方。更動設定需同步商店人數文字，不刪既有檔案。

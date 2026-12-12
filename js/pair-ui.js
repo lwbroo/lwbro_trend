@@ -40,7 +40,7 @@ const PairUI = (() => {
     if (a.monthly) return '合盤 Plus 月訂使用中';
     if (a.lifetime) return '合盤 Plus 買斷使用中';
     if (a.plus) return '合盤 Plus 使用中';
-    return '免費方案（預覽卡，最多 ' + IapConfig.freePersonLimit + ' 位，含本人）';
+    return PairStore.limitLabel() + ' · 預覽卡';
   }
 
   function refreshSettings() {
@@ -88,7 +88,7 @@ const PairUI = (() => {
           '<button type="button" class="btn-primary" data-action="start"' + (self ? '' : ' disabled') + '>開始合盤</button>' +
         '</div>' +
         (gate.code === 'limit'
-          ? '<p class="hint">免費最多 ' + IapConfig.freePersonLimit + ' 位（含本人）。</p><button type="button" class="btn-primary" data-action="open-limit-paywall">看合盤 Plus</button>'
+          ? '<p class="hint">' + PairStore.limitLabel() + '。</p><button type="button" class="btn-primary" data-action="open-limit-paywall">看合盤 Plus</button>'
           : '') +
       '</div>' +
       (history ? '<div class="card"><h2>合盤紀錄</h2><ul>' + history + '</ul></div>' : '')
@@ -113,7 +113,7 @@ const PairUI = (() => {
         '</div>' +
         '<div class="field-row"><label class="inline"><input type="checkbox" name="consent"' + (p.consent ? ' checked' : '') + '> 我已確認對方知情或同意，或我只輸入不可識別資料</label></div>' +
         (editing ? '' : '<div class="field-row"><label class="inline"><input type="checkbox" name="save"' + (p.save === false || atLimit ? '' : ' checked') + '> 儲存到我的檔案</label></div>') +
-        (atLimit ? '<p class="notice">免費最多保存 ' + IapConfig.freePersonLimit + ' 位（含本人）。這次仍可看預覽，但不會新增存檔。</p><button type="button" class="btn-primary" data-action="open-limit-paywall">看合盤 Plus</button>' : '') +
+        (atLimit ? '<p class="notice">' + PairStore.limitLabel() + '。這次仍可看預覽，但不會新增存檔。</p><button type="button" class="btn-primary" data-action="open-limit-paywall">看合盤 Plus</button>' : '') +
         '<div class="pair-actions"><button type="submit" class="btn-primary">看預覽</button><button type="button" class="btn-ghost" data-action="back">返回</button></div>' +
       '</form>'
     );
@@ -191,7 +191,7 @@ const PairUI = (() => {
         state.paywallSource = 'limit';
         state.scrollPaywall = true;
         events().track('paywall_shown', { source: 'limit' });
-        state.banner = '免費最多保存 ' + IapConfig.freePersonLimit + ' 位（含本人）。這次仍可看預覽，但不會新增存檔。';
+        state.banner = PairStore.limitLabel() + '。這次仍可看預覽，但不會新增存檔。';
       } else if (!added.ok) {
         state.banner = added.message || '無法儲存';
         render();
