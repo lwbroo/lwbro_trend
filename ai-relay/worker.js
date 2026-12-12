@@ -3,8 +3,8 @@ export { AiQaQuota } from './qa.mjs';
 /*
  * AI 個人化功能用的極簡 Cloudflare Worker（跟 oauth-relay 同一種做法）。
  * 前端只送「已經算好的」當日八字／紫微流運資料（無姓名、無完整生日），
- * 這裡呼叫 Grok（xAI，OpenAI 相容格式）生成白話內容再回傳。不落地、不記錄
- * 任何請求內容；GROK_API_KEY 只存在 Worker 環境變數。
+ * 今日流運呼叫 Grok；月訂問答由 qa.mjs 呼叫 Workers AI binding。
+ * 不落地、不記錄問答內容；GROK_API_KEY 只供既有今日流運。
  *
  * 路徑：
  *   POST /reading  今日運勢一次性解讀
