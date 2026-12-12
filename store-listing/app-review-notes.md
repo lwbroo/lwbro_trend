@@ -60,3 +60,5 @@ https://lwbroo.github.io/lwbro_trend/privacy.html（有聯絡信箱）
   kurt.chiang@gmail.com 說明
 
 免費存檔由 IapConfig.freeLimit 決定，預設本人與對方共三位；countsSelf=false 時只計對方。更動設定需同步商店人數文字，不刪既有檔案。
+
+本輪合盤內容更新：月訂包含本月雙人流月卡、本月留意與十二個月詳細檢視；買斷包含十二個月簡表。圖卡預設隱藏暱稱，完整報告可匯出長 PNG 或多頁 PDF；使用系統分享（可分享檔案時）或下載路徑，iOS WKWebView 實機儲存／分享仍需確認。未新增原生分享外掛。規則尚未人工審稿，dev 模式顯示未審徽章。Android 購買預設停用，文案僅預留。

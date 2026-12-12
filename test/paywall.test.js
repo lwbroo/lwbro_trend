@@ -43,7 +43,7 @@ test('月訂另外看得到本月流月', () => {
 
 test('付費牆寫出週期、自動續訂、取消方式與可設定連結', () => {
   const config = JSON.parse(JSON.stringify(IapConfig));
-  config.apiKeys = { ios: 'appl_testkey1234', android: '' };
+  config.apiKeys = { ios: 'test_' + 'x'.repeat(20), android: '' };
   config.links = {
     terms: 'https://example.com/terms',
     privacy: 'https://example.com/privacy',
