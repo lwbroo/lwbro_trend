@@ -128,3 +128,13 @@ test('T2 固定 seed 一百組虛構日期：非空、可重現、不含生辰�
   }
   t.diagnostic('analyze + natal context + 深入章節平均 ' + (elapsed / 100).toFixed(2) + ' ms（本機記錄，非手機門檻）');
 });
+
+
+test('T2 analyze 整合固定章節順序與依本月的三題開放問題', () => {
+  const a=person('1990-07-11'),b=person('1992-02-02');
+  const r=Pair.analyze(a,b,{now:NOW,relationType:'friend'});
+  assert.deepEqual(r.report.map(s=>s.id),Pair.REPORT_ORDER);
+  const questions=r.report.find(s=>s.id==='questions');
+  assert.equal(questions.bullets.length,3);assert.equal(questions.bullets[2],r.months[0].opener);
+  assert.equal(r.report.filter(s=>s.body.includes(require('../js/pair-copy.js').SAME_CHART)).length,0);
+});

@@ -3,7 +3,7 @@ global.Solar=require('lunar-javascript').Solar;
 const Pair=require('../js/pair.js');const cfg=require('../js/iap-config.js');const PS=require('../js/pair-store.js');const F=require('../js/forbidden.js');
 const rows=require('./fixtures/pair-general-legacy.json');const options={now:new Date('2026-12-12T12:00:00')};
 test('general 原有預覽、等級與八章文字逐字保留二十組虛構案例',()=>{
- rows.forEach(row=>{const r=Pair.analyze(row.a,row.b,options);assert.deepEqual(r.preview,row.preview);assert.deepEqual(r.grade,row.grade);row.report.forEach(old=>assert.deepEqual(r.report.find(s=>s.id===old.id),old));});
+ rows.forEach(row=>{const r=Pair.analyze(row.a,row.b,options);assert.deepEqual(r.preview,row.preview);assert.deepEqual(r.grade,row.grade);row.report.forEach(old=>assert.deepEqual((({id,title,body})=>({id,title,body}))(r.report.find(s=>s.id===old.id)),old));});
 });
 test('五種類型等級相同、卡關點問題家庭語氣不同且無空章',()=>{
  const row=rows[0];const reports=cfg.pair.relationTypes.map(t=>Pair.analyze(row.a,row.b,{...options,relationType:t.id}));

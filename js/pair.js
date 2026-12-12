@@ -25,6 +25,7 @@ const Pair = (() => {
     申: ['庚', '壬', '戊'], 酉: ['辛'], 戌: ['戊', '辛', '丁'], 亥: ['壬', '甲']
   };
 
+  const REPORT_ORDER = ['combo','together','strengths','stuck','communication','aspects','elements','elements-bidirectional','gods','day-palace','cross-pillars','nayin','questions','timing','rules'];
   function pad(n) { return String(n).padStart(2, '0'); }
   function fmt(date) {
     return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate());
@@ -195,6 +196,9 @@ const Pair = (() => {
     const months = buildMonths(dayA.gan, dayB.gan, now, dayA.zhi, dayB.zhi);
     const Sections = typeof PairSections !== 'undefined' ? PairSections : require('./pair-sections.js');
     report.push(...Sections.build({chartA,chartB,dayA,dayB,godA,godB,r1,r2,r3,r4,missing,relationType,months,totA,totB}));
+    const questions = report.find(s => s.id === 'questions');
+    questions.bullets = C.typed(relationType,'questions',C.QUESTIONS).slice(0,2).concat(months[0].opener);
+    report.sort((a,b) => REPORT_ORDER.indexOf(a.id)-REPORT_ORDER.indexOf(b.id));
     const digest = months[0]
       ? { label: months[0].label, tone: months[0].tone, text: C.digestLine(months[0].label, months[0].tone) }
       : null;
@@ -223,7 +227,7 @@ const Pair = (() => {
     };
   }
 
-  return { validateBirth, analyze, natal, buildMonths };
+  return { REPORT_ORDER, validateBirth, analyze, natal, buildMonths };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = Pair;

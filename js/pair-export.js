@@ -33,7 +33,7 @@ const PairExport = (() => {
     const sections = [{ title: '紫微八字 · 合盤報告', lines: [copy.reportDisclaimer, result.lateZiLabel || ''] }];
     (result.report || []).forEach(mod => {
       // 完整免責置於檔案開頭一次；每頁另有簡短免責。
-      const body = String(mod.body || '').split(copy.reportDisclaimer).join('');
+      const body = String(mod.id === 'questions' && mod.bullets ? mod.bullets.join('\n\n') : (mod.body || '')).split(copy.reportDisclaimer).join('');
       sections.push({ title: mod.title, lines: [body].filter(Boolean) });
     });
     if (can(access, 'monthsSummary')) {
