@@ -9,7 +9,7 @@ const PairUI = (() => {
   let bound = false;
 
   function fresh() {
-    return { view: 'home', editingId: null, result: null, paywall: false, paywallSource: 'preview', banner: '', showExport: false, draft: null, scrollPaywall: false };
+    return { view: 'home', editingId: null, result: null, paywall: false, paywallSource: 'preview', banner: '', showExport: false, shareNickname: false, otherNickname: '', draft: null, scrollPaywall: false };
   }
   function store() { return PairStore.browser; }
   function events() { return PairEvents.browser; }
@@ -122,9 +122,10 @@ const PairUI = (() => {
   function renderResult() {
     const a = access();
     const actions =
+      '<div class="field-row"><label class="inline"><input type="checkbox" id="pair-share-nickname" name="share-nickname"' + (state.shareNickname ? ' checked' : '') + '> 在圖上顯示暱稱</label><span class="hint">預設顯示為「我們」</span></div>' +
       '<div class="pair-actions">' +
         '<button type="button" class="btn-ghost" data-action="share">分享預覽卡</button>' +
-        (a.plus
+        (PairRender.can(a, 'export')
           ? '<button type="button" class="btn-ghost" data-action="export-png">匯出圖片</button><button type="button" class="btn-ghost" data-action="export-pdf">匯出 PDF</button>'
           : '<button type="button" class="btn-primary" data-action="unlock">解鎖完整報告</button><button type="button" class="btn-ghost" data-action="export-locked">匯出完整報告</button>') +
         '<button type="button" class="btn-ghost" data-action="back">返回</button>' +
@@ -210,6 +211,8 @@ const PairUI = (() => {
     const result = Pair.analyze(selfPerson, other, { lateZiMode: store().getLateZi(), now: new Date() });
     if (!result.ok) { state.banner = result.message; render(); return; }
     state.result = result;
+    state.otherNickname = String(other.nickname || '').slice(0, 20);
+    state.shareNickname = false;
     state.view = 'result';
     events().track('pair_preview_shown', { grade: result.grade.level, missingTime: result.missingTime });
     if (state.paywall) {
@@ -238,68 +241,56 @@ const PairUI = (() => {
     setTimeout(() => URL.revokeObjectURL(a.href), 1500);
   }
 
-  function drawLines(lines) {
-    const width = 720;
-    const canvas = document.createElement('canvas');
-    canvas.width = width;
-    const measure = canvas.getContext('2d');
-    measure.font = '28px sans-serif';
-    const wrapped = [];
-    lines.forEach(line => {
-      let buf = '';
-      Array.from(String(line)).forEach(ch => {
-        if (measure.measureText(buf + ch).width > width - 80) {
-          wrapped.push(buf);
-          buf = ch;
-        } else buf += ch;
-      });
-      if (buf) wrapped.push(buf);
-      wrapped.push('');
-    });
-    canvas.height = Math.max(240, 72 + wrapped.length * 40);
-    const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#f9f9f7';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = '#0b0b0b';
-    ctx.font = '28px sans-serif';
-    wrapped.forEach((line, i) => ctx.fillText(line, 40, 56 + i * 40));
-    return canvas;
-  }
-
   function canvasBlob(canvas, type) {
     return new Promise(resolve => canvas.toBlob(resolve, type || 'image/png', 0.92));
   }
 
-  async function sharePreview() {
-    const canvas = drawLines(PairExport.previewLines(state.result));
-    const blob = await canvasBlob(canvas, 'image/png');
-    const file = new File([blob], 'ziweibazi-pair-preview.png', { type: 'image/png' });
+  async function saveOrShare(blob, filename, title) {
+    const file = new File([blob], filename, { type: blob.type });
     try {
       if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title: '紫微八字合盤預覽' });
-      } else downloadBlob(blob, file.name);
+        await navigator.share({ files: [file], title });
+      } else downloadBlob(blob, filename);
     } catch (e) {
-      if (e && e.name === 'AbortError') return;
-      downloadBlob(blob, file.name);
+      if (e && e.name === 'AbortError') return false;
+      downloadBlob(blob, filename);
     }
-    events().track('pair_preview_shared');
+    return true;
+  }
+
+  async function sharePreview() {
+    const nicknameToggle = document.getElementById('pair-share-nickname');
+    const nickname = !!(nicknameToggle && nicknameToggle.checked);
+    const canvas = PairExport.drawPreview(state.result, {
+      showNickname: nickname,
+      nickname: state.otherNickname,
+      relationLabel: state.result.relationLabel || ''
+    });
+    events().track('share_card_created', { nickname });
+    const blob = await canvasBlob(canvas, 'image/png');
+    if (await saveOrShare(blob, PairExport.filename('preview'), '紫微八字合盤預覽')) {
+      events().track('pair_preview_shared', { nickname });
+    }
   }
 
   async function exportReport(format) {
     if (!access().plus) { await openPaywall('export'); return; }
-    const lines = PairExport.reportLines(state.result);
-    const canvas = drawLines(lines);
+    if (!PairRender.can(access(), 'export')) { await openPaywall('export'); return; }
+    const pages = PairExport.drawReportPages(state.result, access());
+    let blob;
     if (format === 'pdf') {
-      const blob = await canvasBlob(canvas, 'image/jpeg');
-      const bytes = new Uint8Array(await blob.arrayBuffer());
-      const pdf = PairExport.buildJpegPdf(bytes, canvas.width, canvas.height);
-      downloadBlob(new Blob([pdf], { type: 'application/pdf' }), 'ziweibazi-pair-report.pdf');
-      events().track('report_exported', { format: 'pdf' });
-      return;
+      const images = [];
+      for (const canvas of pages) {
+        const jpeg = await canvasBlob(canvas, 'image/jpeg');
+        images.push({ jpegBytes: new Uint8Array(await jpeg.arrayBuffer()), width: canvas.width, height: canvas.height });
+      }
+      blob = new Blob([PairExport.buildJpegPdfPages(images)], { type: 'application/pdf' });
+    } else {
+      blob = await canvasBlob(PairExport.joinPages(pages), 'image/png');
     }
-    const blob = await canvasBlob(canvas, 'image/png');
-    downloadBlob(blob, 'ziweibazi-pair-report.png');
-    events().track('report_exported', { format: 'png' });
+    if (await saveOrShare(blob, PairExport.filename(format), '紫微八字合盤報告')) {
+      events().track('report_exported', { format });
+    }
   }
 
   async function onAction(action, id) {
@@ -427,6 +418,7 @@ const PairUI = (() => {
 
   function onChange(ev) {
     const t = ev.target;
+    if (t && t.name === 'share-nickname') { state.shareNickname = !!t.checked; return; }
     if (t && t.name === 'late-zi') {
       const mode = store().setLateZi(t.value);
       Engine.setLateZiMode(mode);
