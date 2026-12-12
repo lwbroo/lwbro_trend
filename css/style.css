@@ -118,6 +118,19 @@ label.inline { margin-right: 14px; }
 .rating input:checked + span { border-color: var(--accent); background: #eaf2fc; }
 .rating input:focus-visible + span { outline: 2px solid var(--accent); }
 
+/* ---------- 合盤 ---------- */
+.pair-grade { font-size: 1.45rem; font-weight: 700; color: var(--accent-dark); margin: 4px 0 8px; }
+.pair-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.pair-people { list-style: none; padding: 0; margin: 8px 0; }
+#pair-root ul:not(.pair-people), #pair-paywall ul { margin: 8px 0 8px 1.1em; padding: 0; }
+.pair-person { display: flex; justify-content: space-between; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--grid); flex-wrap: wrap; }
+.pair-module { margin: 12px 0; }
+.pair-module h3 { margin-bottom: 4px; }
+button:disabled { opacity: 0.55; cursor: not-allowed; }
+.oss-license { white-space: pre-wrap; font-size: 0.72rem; line-height: 1.45; color: var(--ink-2); background: var(--page); padding: 10px; border-radius: 8px; overflow: auto; max-height: 240px; }
+#pair-settings-card h3 { margin-top: 12px; }
+#pair-late-zi { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+
 /* 標籤 chips */
 .tag-chips { display: flex; flex-wrap: wrap; gap: 6px; max-width: 640px; }
 .chip {

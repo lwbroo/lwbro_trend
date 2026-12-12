@@ -5,3 +5,4 @@ node_modules/
 # Capacitor：由 `npm run build:www` 產生，鏡射 index.html/css/js/vendor 給
 # native app 用，不是 source of truth，native build 前用 `npm run sync` 重新產生。
 www/
+js/iap-keys.local.js

@@ -59,6 +59,25 @@ const Engine = (() => {
     return Math.floor((hour + 1) / 2);
   }
 
+  /* ---------- 晚子時 ---------- */
+  // sect=2（預設）：23:00–23:59 日柱算當天，與函式庫預設、既有排盤相同。
+  // sect=1：23:00–23:59 日柱算次日。設定由 setLateZiMode 或每次呼叫的 options 決定。
+  let lateZiMode = 'same-day';
+  function setLateZiMode(mode) {
+    if (mode === 'next-day' || mode === 'same-day') lateZiMode = mode;
+  }
+  function getLateZiMode() { return lateZiMode; }
+  function resolveLateZiMode(options) {
+    const mode = options && options.lateZiMode;
+    if (mode === 'next-day' || mode === 'same-day') return mode;
+    return lateZiMode;
+  }
+  function applySect(ec, options) {
+    if (ec && typeof ec.setSect === 'function') {
+      ec.setSect(resolveLateZiMode(options) === 'next-day' ? 1 : 2);
+    }
+  }
+
   /* ---------- 個人檔案解析 ---------- */
   function parseProfile(profile) {
     const [y, m, d] = profile.birthDate.split('-').map(Number);
@@ -67,16 +86,26 @@ const Engine = (() => {
   }
 
   /* ---------- 八字本命 ---------- */
-  function baziNatal(profile) {
+  function baziNatal(profile, options) {
+    const unknownTime = !!((options && options.unknownTime) || profile.unknownTime);
     const { y, m, d, hh, mm } = parseProfile(profile);
-    const solar = Solar.fromYmdHms(y, m, d, hh, mm, 0);
+    const solar = unknownTime
+      ? Solar.fromYmd(y, m, d)
+      : Solar.fromYmdHms(y, m, d, hh, mm, 0);
     const lunar = solar.getLunar();
     const ec = lunar.getEightChar();
+    applySect(ec, options);
     const dayGan = ec.getDayGan();
 
-    const pillarNames = ['年柱', '月柱', '日柱', '時柱'];
-    const raw = [ec.getYear(), ec.getMonth(), ec.getDay(), ec.getTime()];
-    const naYin = [ec.getYearNaYin(), ec.getMonthNaYin(), ec.getDayNaYin(), ec.getTimeNaYin()];
+    const pillarNames = unknownTime
+      ? ['年柱', '月柱', '日柱']
+      : ['年柱', '月柱', '日柱', '時柱'];
+    const raw = unknownTime
+      ? [ec.getYear(), ec.getMonth(), ec.getDay()]
+      : [ec.getYear(), ec.getMonth(), ec.getDay(), ec.getTime()];
+    const naYin = unknownTime
+      ? [ec.getYearNaYin(), ec.getMonthNaYin(), ec.getDayNaYin()]
+      : [ec.getYearNaYin(), ec.getMonthNaYin(), ec.getDayNaYin(), ec.getTimeNaYin()];
     const pillars = raw.map((gz, i) => {
       const gan = gz.charAt(0), zhi = gz.charAt(1);
       return {
@@ -102,7 +131,9 @@ const Engine = (() => {
       wuxingCount,
       lunarDate: s2t(lunar.toString()),
       shengXiao: s2t(lunar.getYearShengXiao()),
-      shiChen: SHICHEN_NAMES[hourToTimeIndex(hh)] + '時'
+      shiChen: unknownTime ? '時辰不詳' : (SHICHEN_NAMES[hourToTimeIndex(hh)] + '時'),
+      timeUnknown: unknownTime,
+      lateZiMode: resolveLateZiMode(options)
     };
   }
 
@@ -141,6 +172,7 @@ const Engine = (() => {
     try {
       const { y: by, m: bm, d: bd, hh, mm } = parseProfile(profile);
       const ec = Solar.fromYmdHms(by, bm, bd, hh, mm, 0).getLunar().getEightChar();
+      applySect(ec, null);
       const yun = ec.getYun(profile.gender === '男' ? 1 : 0);
       const targetYear = date.getFullYear();
       const hit = yun.getDaYun().find(dy => targetYear >= dy.getStartYear() && targetYear <= dy.getEndYear());
@@ -222,6 +254,9 @@ const Engine = (() => {
   return {
     GAN, ZHI, GAN_WUXING, ZHI_WUXING,
     s2t, shiShen, hourToTimeIndex,
+    setLateZiMode, getLateZiMode,
     baziNatal, ziweiNatal, daily, createAnalyzer
   };
 })();
+
+if (typeof module !== 'undefined' && module.exports) module.exports = Engine;

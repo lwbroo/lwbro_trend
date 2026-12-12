@@ -20,6 +20,7 @@
     <button class="tab" data-tab="records">記錄</button>
     <button class="tab" data-tab="trends">趨勢分析</button>
     <button class="tab" data-tab="ai-chat">AI 問答</button>
+    <button class="tab" data-tab="pair">合盤</button>
     <button class="tab" data-tab="settings">設定</button>
   </nav>
 </header>
@@ -145,6 +146,11 @@
   </div>
 </section>
 
+<!-- ===== 合盤 ===== -->
+<section id="tab-pair" class="tab-panel">
+  <div id="pair-root"></div>
+</section>
+
 <!-- ===== 設定 ===== -->
 <section id="tab-settings" class="tab-panel">
   <div class="card">
@@ -217,13 +223,102 @@
       <button id="btn-clear-all" class="btn-danger">清除全部資料</button>
     </div>
   </div>
+  <div class="card" id="pair-settings-card">
+    <h2>合盤與購買</h2>
+    <p class="hint">對方的生辰與暱稱只存在這台裝置，不會上傳，也不會跟著雲端同步走。可以一鍵刪除。</p>
+    <h3>晚子時</h3>
+    <div id="pair-late-zi"></div>
+    <p id="pair-plan" class="hint"></p>
+    <div class="toolbar">
+      <button type="button" id="pair-restore-btn" class="btn-ghost" data-action="restore">還原購買</button>
+      <button type="button" id="pair-delete-all" class="btn-danger" data-action="delete-all-pairs">刪除全部合盤資料</button>
+    </div>
+    <p class="hint">月訂與買斷都對應同一個權限。月訂可還原；買斷可還原。價格由 App Store 顯示。取消月訂請到 iPhone「設定」→ 你的姓名 →「訂閱項目」。</p>
+    <p class="hint"><a href="terms.html">使用條款</a> · <a href="privacy.html">隱私權政策</a></p>
+  </div>
+  <div class="card" id="oss-card">
+    <h2>開放原始碼授權</h2>
+    <p class="hint">以下元件為 MIT 授權。發布時保留版權聲明與授權全文。</p>
+    <details>
+      <summary>lunar-javascript 1.7.7</summary>
+      <pre class="oss-license">MIT License
+
+Copyright (c) 2018 6tail
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+    </details>
+    <details>
+      <summary>iztro 2.5.8</summary>
+      <pre class="oss-license">MIT License
+
+Copyright (c) 2023 All Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+    </details>
+    <details>
+      <summary>RevenueCat Purchases SDK（@revenuecat/purchases-capacitor 15.2.0）</summary>
+      <pre class="oss-license">MIT License
+
+Copyright (c) 2023 RevenueCat, Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+    </details>
+  </div>
   <div class="card">
     <h2>關於</h2>
     <p class="hint">
-      排盤引擎：<a href="https://github.com/6tail/lunar-javascript" target="_blank" rel="noopener">lunar-javascript</a>（八字／農曆／節氣）、
-      <a href="https://github.com/SylarLong/iztro" target="_blank" rel="noopener">iztro</a>(紫微斗數／流年流月流日四化)，皆為 MIT 授權。<br>
-      流日以立春換年、節氣換月；紫微流運四化依 iztro 預設（中州派）安星規則。命理內容僅供自我觀察參考。<br>
-      <a href="privacy.html">隱私權政策</a>
+      版本 1.1（build 2）。排盤引擎：<a href="https://github.com/6tail/lunar-javascript" target="_blank" rel="noopener">lunar-javascript</a>（八字／農曆／節氣）、
+      <a href="https://github.com/SylarLong/iztro" target="_blank" rel="noopener">iztro</a>（紫微斗數／流年流月流日四化），皆為 MIT 授權。<br>
+      流日以立春換年、節氣換月；紫微流運四化依 iztro 預設（中州派）安星規則。命理內容僅供自我觀察與娛樂參考，非專業建議。<br>
+      <a href="privacy.html">隱私權政策</a> · <a href="terms.html">使用條款</a>
     </p>
   </div>
 </section>
@@ -254,6 +349,24 @@ Promise.all([
   .then(() => loadScript(['js/ai.js']))
   .then(() => loadScript(['js/chat.js']))
   .then(() => loadScript(['js/charts.js']))
+  .then(() => loadScript(['js/iap-config.js']))
+  .then(() => loadScript(['js/forbidden.js']))
+  .then(() => loadScript(['js/pair-rules.js']))
+  .then(() => loadScript(['js/pair-copy.js']))
+  .then(() => loadScript(['js/pair.js']))
+  .then(() => loadScript(['js/pair-store.js']))
+  .then(() => loadScript(['js/pair-events.js']))
+  .then(() => loadScript(['js/pair-export.js']))
+  .then(() => loadScript(['js/purchases-core.js']))
+  .then(() => loadScript(['js/pair-render.js']))
+  .then(() => {
+    const cap = window.Capacitor;
+    const native = cap && cap.isNativePlatform && cap.isNativePlatform();
+    if (!native) return;
+    return loadScript(['js/vendor/purchases-capacitor.js']);
+  })
+  .then(() => loadScript(['js/purchases.js']))
+  .then(() => loadScript(['js/pair-ui.js']))
   .then(() => loadScript(['js/app.js']))
   .catch(err => {
     console.error(err);

@@ -58,7 +58,7 @@
   function switchTab(name) {
     $$('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
     $$('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name));
-    const render = { today: renderToday, chart: renderChartTab, records: renderRecords, trends: renderTrends, 'ai-chat': renderChatTab, settings: renderSettings };
+    const render = { today: renderToday, chart: renderChartTab, records: renderRecords, trends: renderTrends, 'ai-chat': renderChatTab, pair: renderPair, settings: renderSettings };
     if (render[name]) render[name]();
   }
   $('#tabs').addEventListener('click', ev => {
@@ -725,8 +725,12 @@
   });
 
   /* ================= 設定 ================= */
+  function renderPair() {
+    if (window.PairUI) PairUI.onTabOpen();
+  }
   function renderSettings() {
     renderSyncUI();
+    if (window.PairUI) PairUI.refreshSettings();
     const p = Store.getProfile();
     if (!p) return;
     $('#p-name').value = p.name || '';
@@ -752,9 +756,11 @@
   });
   $('#btn-settings-export').addEventListener('click', exportJSONFile);
   $('#btn-clear-all').addEventListener('click', () => {
-    if (confirm('確定清除全部資料（出生資料＋所有記錄）？此動作無法復原，建議先匯出備份。')) {
+    if (confirm('確定清除全部資料（出生資料、所有記錄、合盤對象）？此動作無法復原，建議先匯出備份。合盤對象的生辰不會出現在雲端同步裡。')) {
       Store.clearAll();
+      if (window.PairStore && PairStore.browser) PairStore.browser.clearAllPairData();
       analyzer = null;
+      window.dispatchEvent(new Event('zwbz-cleared'));
       renderProfileChip();
       switchTab('settings');
       renderSettings();
@@ -763,6 +769,8 @@
   });
 
   /* ================= 啟動 ================= */
+  window.addEventListener('zwbz-late-zi', () => { analyzer = null; });
+  if (window.PairUI) PairUI.boot();
   const adoptedFromLink = Sync.adoptFromUrl(); // 由「同步連結」開啟：自動帶入雲端連線
   renderProfileChip();
   if (Store.getProfile()) {

@@ -1,0 +1,106 @@
+/*
+ * pair-render.js — 合盤 HTML。未解鎖時不產出完整報告節點。
+ */
+const PairRender = (() => {
+  'use strict';
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function renderPreviewHTML(result) {
+    const p = result.preview;
+    return (
+      '<article class="card" data-pair-preview>' +
+        '<p class="hint">免費預覽</p>' +
+        '<p class="pair-grade">' + esc(p.level) + '</p>' +
+        '<p>' + esc(p.reason) + '</p>' +
+        '<p>' + esc(p.wuxingLine) + '</p>' +
+        '<p>' + esc(p.dayBranchLine) + '</p>' +
+        '<p>' + esc(p.friction) + '</p>' +
+        (p.missingTimeNote ? '<p class="notice">' + esc(p.missingTimeNote) + '</p>' : '') +
+        (p.sameChartNote ? '<p class="notice">' + esc(p.sameChartNote) + '</p>' : '') +
+        '<p class="hint">' + esc(p.disclaimer) + '</p>' +
+        '<p class="hint">晚子時：' + esc(result.lateZiLabel) + '</p>' +
+      '</article>'
+    );
+  }
+
+  function renderReportHTML(result, access) {
+    if (!access || !access.plus) return '';
+    const modules = (result.report || []).map(mod =>
+      '<section class="pair-module"><h3>' + esc(mod.title) + '</h3><p>' + esc(mod.body) + '</p></section>'
+    ).join('');
+    const months = (result.months || []).map(m => '<li>' + esc(m.text) + '</li>').join('');
+    const digest = access.monthly && result.digest
+      ? '<section data-pair-digest><h3>本月流月運勢</h3><p>' + esc(result.digest.text) + '</p></section>'
+      : '';
+    const reportDisclaimer = (typeof IapConfig !== 'undefined')
+      ? IapConfig.copy.reportDisclaimer
+      : require('./iap-config.js').copy.reportDisclaimer;
+    return (
+      '<article data-pair-report>' +
+        '<p class="notice">' + esc(reportDisclaimer) + '</p>' +
+        modules +
+        '<section data-pair-months><h3>未來 12 個月</h3><ul>' + months + '</ul></section>' +
+        digest +
+        '<p class="hint">' + esc(reportDisclaimer) + '</p>' +
+      '</article>'
+    );
+  }
+
+  function renderResultHTML(result, access) {
+    return renderPreviewHTML(result) + renderReportHTML(result, access);
+  }
+
+  function priceLine(model, priceString) {
+    if (priceString) return '價格：' + priceString;
+    return '價格：' + model.copy.pricePending;
+  }
+
+  function renderPaywallHTML(model) {
+    const monthlyItems = model.monthly.includes.map(item => '<li>' + esc(item) + '</li>').join('');
+    const lifetimeItems = model.lifetime.includes.map(item => '<li>' + esc(item) + '</li>').join('');
+    const buyDisabled = model.purchaseDisabled ? ' disabled' : '';
+    const buyBlock = model.purchaseVisible
+      ? '<div class="pair-actions">' +
+          '<button type="button" class="btn-primary" data-action="buy-monthly"' + buyDisabled + '>訂閱' + esc(model.monthly.title) + '</button>' +
+          '<button type="button" class="btn-primary" data-action="buy-lifetime"' + buyDisabled + '>購買' + esc(model.lifetime.title) + '</button>' +
+        '</div>'
+      : '';
+    const restoreDisabled = model.restoreDisabled ? ' disabled' : '';
+    const unavailable = model.unavailable ? '<p class="notice" data-pair-unavailable>' + esc(model.unavailable) + '</p>' : '';
+    return (
+      '<section class="card" id="pair-paywall" data-pair-paywall>' +
+        '<h2>合盤 Plus</h2>' +
+        unavailable +
+        '<h3>' + esc(model.monthly.title) + '</h3>' +
+        '<p>週期：' + esc(model.monthly.periodLabel) + '</p>' +
+        '<p data-pair-price="monthly">' + esc(priceLine(model, model.monthly.priceString)) + '</p>' +
+        '<ul>' + monthlyItems + '</ul>' +
+        '<p>' + esc(model.copy.autoRenew) + '</p>' +
+        '<p>' + esc(model.copy.cancel) + '</p>' +
+        '<p><a href="' + esc(model.links.manageSubscriptions) + '" target="_blank" rel="noopener">Apple 訂閱管理頁</a></p>' +
+        '<h3>' + esc(model.lifetime.title) + '</h3>' +
+        '<p>週期：' + esc(model.lifetime.periodLabel) + '</p>' +
+        '<p data-pair-price="lifetime">' + esc(priceLine(model, model.lifetime.priceString)) + '</p>' +
+        '<ul>' + lifetimeItems + '</ul>' +
+        '<p>' + esc(model.copy.lifetimeNote) + '</p>' +
+        '<p>' + esc(model.copy.withdrawal) + '</p>' +
+        '<p class="hint">' + esc(model.copy.reportDisclaimer) + '</p>' +
+        '<p class="hint">' + esc(model.copy.previewDisclaimer) + '</p>' +
+        '<p><a href="' + esc(model.links.terms) + '">使用條款</a> · <a href="' + esc(model.links.privacy) + '">隱私權政策</a></p>' +
+        '<p class="hint">問題與退款協助：<a href="mailto:' + esc(model.supportEmail) + '">' + esc(model.supportEmail) + '</a>。退款由 Apple 處理。</p>' +
+        buyBlock +
+        '<div class="pair-actions">' +
+          '<button type="button" class="btn-ghost" data-action="restore"' + restoreDisabled + '>還原購買</button>' +
+          '<button type="button" class="btn-ghost" data-action="close-paywall">關閉</button>' +
+        '</div>' +
+      '</section>'
+    );
+  }
+
+  return { esc, renderPreviewHTML, renderReportHTML, renderResultHTML, renderPaywallHTML };
+})();
+
+if (typeof module !== 'undefined' && module.exports) module.exports = PairRender;
