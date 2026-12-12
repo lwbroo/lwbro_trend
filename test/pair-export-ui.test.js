@@ -6,30 +6,32 @@ const path = require('node:path');
 
 // 走過真實事件綁定、表單、結果與分享流程；canvas 本身由純版面測試驗證。
 async function ui() {
-  const listeners = {}, tracks = [], shared = [], draws = [], reports = [];
+  const listeners = {}, tracks = [], shared = [], draws = [], reports = [], seen = [];
+  let badgeRemovals = 0, tabClicks = 0;
   const root = { innerHTML: '' }, toggle = { checked: false };
   let currentAccess = { plus: false, monthly: false, lifetime: false };
   const canvas = { width: 1080, height: 1528, toBlob: (cb, type) => cb(new Blob(['local-image'], { type })) };
   const person = { nickname: '虛構暱稱', birthDate: '1988-03-04', birthTime: '08:00', gender: '男' };
-  const result = { ok: true, grade: { level: '平順' }, missingTime: false, relationLabel: '朋友' };
+  const result = { ok: true, grade: { level: '平順' }, missingTime: false, relationLabel: '朋友', months: [{ key: '2026-12' }] };
   const ctx = vm.createContext({
     console, Blob, File, Uint8Array, Date, setTimeout, clearTimeout,
     URL: { createObjectURL: () => 'blob:local', revokeObjectURL() {} },
     navigator: { canShare: () => true, share: async data => shared.push(data) },
     document: {
       getElementById: id => id === 'pair-root' ? root : (id === 'pair-share-nickname' ? toggle : null),
-      addEventListener: (name, fn) => { listeners[name] = fn; }
+      addEventListener: (name, fn) => { listeners[name] = fn; },
+      querySelector: selector => selector === '[data-tab="pair"]' ? { click: () => { tabClicks += 1; } } : null
     },
     window: { addEventListener() {} },
     IapConfig: { pair: { relationTypes: [{ id: 'general', label: '未指定' }, { id: 'friend', label: '朋友' }] }, freePersonLimit: 3, lateZi: { defaultMode: 'same-day', modes: [] }, copy: { unavailable: '尚未開放購買' } },
     Engine: { setLateZiMode() {} },
     Store: { getProfile: () => ({ ...person, name: '本人' }) },
-    PairStore: { limitLabel: () => '免費最多 3 位（含本人）', browser: { list: () => [], canAdd: () => ({ ok: true }), getLateZi: () => 'same-day', counterLabel: () => '1 / 3', history: () => [] } },
+    PairStore: { limitLabel: () => '免費最多 3 位（含本人）', browser: { list: () => [], canAdd: () => ({ ok: true }), getLateZi: () => 'same-day', counterLabel: () => '1 / 3', history: () => [], get: id => id === 'p_fixture' ? { ...person, id, relationType: 'friend' } : null, addHistory() {}, isNewMonth: () => true, markMonthSeen: (id, key) => seen.push({ id, key }) } },
     PairEvents: { browser: { track: (name, attrs) => tracks.push({ name, attrs }) } },
     Pair: { validateBirth: () => ({ ok: true }), analyze: () => result },
-    PairForm: { afterValidation: () => ({ ok: true, draft: null, banner: '' }) },
+    PairForm: { ...require('../js/pair-form.js'), afterValidation: () => ({ ok: true, draft: null, banner: '' }) },
     PairRender: {
-      esc: s => String(s || ''), can: (a, feature) => !!(a.plus && (a.monthly || a.lifetime)),
+      esc: s => String(s || ''), can: require('../js/pair-render.js').can,
       renderResultHTML: () => '<article>預覽</article>', renderPaywallHTML: () => '<article>尚未開放購買</article>',
       composeScreen: (state, chunks) => chunks[state.view] + (state.paywall ? chunks.paywall : '')
     },
@@ -45,8 +47,8 @@ async function ui() {
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/pair-ui.js'), 'utf8') + '\nPairUI.boot();', ctx);
   const flush = () => new Promise(resolve => setImmediate(resolve));
   await flush();
-  function click(action) {
-    const button = { dataset: { action }, closest: () => root };
+  function click(action, id, outside) {
+    const button = { dataset: { action, id }, closest: () => outside ? null : root };
     listeners.click({ target: { closest: () => button }, preventDefault() {} });
     return flush();
   }
@@ -54,7 +56,12 @@ async function ui() {
   const fields = { relationType: { value: 'friend' }, nickname: { value: person.nickname }, date: { value: person.birthDate }, time: { value: person.birthTime }, unknown: { checked: false }, consent: { checked: true }, save: { checked: false } };
   listeners.submit({ target: { id: 'pair-form', elements: fields, querySelector: () => ({ value: '男' }) }, preventDefault() {} });
   await flush();
-  return { root, toggle, tracks, shared, draws, reports, click, setAccess: a => { currentAccess = a; } };
+  return { root, toggle, tracks, shared, draws, reports, seen, click, setAccess: a => { currentAccess = a; }, tabClicks: () => tabClicks, badgeRemovals: () => badgeRemovals,
+    toggleDetails(attribute, options) {
+      const opt = options || {};
+      listeners.toggle({ target: { open: opt.open !== false, closest: () => opt.outside ? null : root, hasAttribute: attr => attr === attribute, dataset: { reportSection: opt.section || '' }, querySelector: () => ({ remove: () => { badgeRemovals += 1; } }) } });
+    }
+  };
 }
 
 test('分享 UI 預設隱藏暱稱，明確開啟後才交給圖卡且檔名不含暱稱', async () => {
@@ -87,4 +94,39 @@ test('免費匯出開啟來源 export 的付費牆，Plus 以當前方案產生�
   assert.equal(app.reports[1].monthly, true);
   assert.equal(app.shared[1].files[0].name, 'ziweibazi-pair-report.png');
   assert.deepEqual(app.tracks.filter(event => event.name === 'report_exported').map(event => event.attrs.format), ['pdf', 'png']);
+});
+
+
+test('每個付費牆入口記錄固定來源，設定入口可從合盤區外開啟', async () => {
+  const app = await ui();
+  for (const [action, source] of [['unlock', 'preview'], ['open-limit-paywall', 'limit'], ['export-locked', 'export'], ['report-lock', 'report-lock'], ['month-lock', 'month-lock'], ['settings-paywall', 'settings']]) {
+    await app.click(action, null, action === 'settings-paywall');
+    const event = app.tracks.filter(event => event.name === 'paywall_shown').at(-1);
+    assert.equal(event.attrs.source, source, action);
+    assert.match(app.root.innerHTML, /尚未開放購買/);
+    await app.click('close-paywall');
+  }
+  assert.equal(app.tabClicks(), 1);
+});
+
+test('展開月卡才清除本機新月份標記，詳細與章節展開各記固定事件', async () => {
+  const app = await ui();
+  await app.click('pair', 'p_fixture');
+  app.toggleDetails('data-month-card');
+  assert.equal(app.seen.length, 0, '免費不能打開月卡');
+  app.setAccess({ plus: true, monthly: false, lifetime: true });
+  app.toggleDetails('data-month-card');
+  assert.equal(app.seen.length, 0, '買斷不能打開月卡');
+  app.setAccess({ plus: true, monthly: true, lifetime: false });
+  app.toggleDetails('data-month-card', { open: false });
+  app.toggleDetails('data-month-card', { outside: true });
+  assert.equal(app.seen.length, 0, '關閉與區域外事件不記錄');
+  app.toggleDetails('data-month-card');
+  assert.deepEqual(app.seen, [{ id: 'p_fixture', key: '2026-12' }]);
+  assert.equal(app.badgeRemovals(), 1);
+  assert.equal(app.tracks.filter(event => event.name === 'month_card_opened').length, 1);
+  app.toggleDetails('data-month-detail');
+  app.toggleDetails('', { section: 'communication' });
+  assert.equal(app.tracks.filter(event => event.name === 'month_detail_expanded').length, 1);
+  assert.deepEqual(app.tracks.find(event => event.name === 'report_section_opened').attrs.section, 'communication');
 });
