@@ -26,8 +26,9 @@ const IapConfig = {
         '合盤完整報告不限次數',
         '存檔人數不限',
         '匯出圖片與 PDF',
-        '未來 12 個月運勢',
-        '每月更新的雙人流月運勢'
+        '12 個月詳細檢視',
+        '本月雙人流月卡與本月留意',
+        '每月月柱更換後，這裡會更新'
       ]
     },
     lifetime: {
@@ -41,7 +42,7 @@ const IapConfig = {
         '合盤完整報告不限次數',
         '存檔人數不限',
         '匯出圖片與 PDF',
-        '未來 12 個月運勢'
+        '12 個月簡表'
       ]
     }
   },
@@ -51,6 +52,11 @@ const IapConfig = {
     manageSubscriptions: 'https://apps.apple.com/account/subscriptions'
   },
   supportEmail: 'kurt.chiang@gmail.com',
+  planFeatures: {
+    report: ['monthly', 'lifetime'], monthsSummary: ['monthly', 'lifetime'],
+    monthsDetail: ['monthly'], monthCard: ['monthly'], newMonthBadge: ['monthly'], export: ['monthly', 'lifetime']
+  },
+  showMonthUpsellForLifetime: false,
   pair: {
     relationTypes: [
       { id: 'general', label: '未指定' }, { id: 'romantic', label: '戀人' },

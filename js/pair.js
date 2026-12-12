@@ -109,32 +109,26 @@ const Pair = (() => {
     return true;
   }
 
-  function monthLabel(date) {
-    return date.getFullYear() + '年' + (date.getMonth() + 1) + '月';
+  function solarOf(date) {
+    return Solar.fromYmdHms(date.getFullYear(),date.getMonth()+1,date.getDate(),date.getHours(),date.getMinutes(),date.getSeconds());
   }
-
-  function monthGanzhi(date) {
-    const lunar = Solar.fromYmd(date.getFullYear(), date.getMonth() + 1, 15).getLunar();
-    return lunar.getMonthInGanZhiExact();
-  }
-
-  function addMonths(date, n) {
-    return new Date(date.getFullYear(), date.getMonth() + n, 15);
-  }
-
-  function buildMonths(dayA, dayB, now) {
-    const C = copy();
-    const R = rules();
-    const Eng = engine();
-    const start = now || new Date();
+  function buildMonths(dayA, dayB, now, branchA, branchB) {
+    const C = copy(), R = rules(), Eng = engine();
+    let lunar = solarOf(now || new Date()).getLunar();
+    let start = lunar.getPrevJie().getSolar();
     const list = [];
-    for (let i = 0; i < 12; i++) {
-      const date = addMonths(start, i);
-      const gz = monthGanzhi(date);
-      const gan = gz.charAt(0);
-      const tone = R.monthTone(Eng.shiShen(dayA, gan), Eng.shiShen(dayB, gan));
-      const label = monthLabel(date);
-      list.push({ label, tone, text: C.monthLine(label, tone) });
+    for (let i=0;i<12;i++) {
+      // Midpoint inside the Jie interval avoids comparing only calendar dates.
+      const gz = (i === 0 ? lunar : start.next(1).getLunar()).getMonthInGanZhiExact();
+      const godA=Eng.shiShen(dayA,gz[0]), godB=Eng.shiShen(dayB,gz[0]);
+      const relA=R.branchRelation(gz[1],branchA), relB=R.branchRelation(gz[1],branchB);
+      const tone=R.monthTone(godA,godB,relA,relB), detail=C.monthDetail(tone);
+      const key=start.getYear()+'-'+pad(start.getMonth());
+      const label=start.getYear()+'年'+start.getMonth()+'月';
+      list.push({key,label,startsOn:start.getMonth()+'/'+start.getDay()+' 起',monthPillar:gz,tone,
+        text:C.monthLine(label,tone),rhythm:detail.rhythm,goodFor:[detail.goodFor],
+        watchOuts:R.monthWatch(godA,godB,relA,relB),opener:detail.opener});
+      start=start.next(1).getLunar().getNextJie().getSolar();
     }
     return list;
   }
@@ -198,7 +192,7 @@ const Pair = (() => {
       { id: 'rules', title: '規則說明與免責', body: C.rulesLine(lateZiLabel) + C.disclaimer() }
     ];
 
-    const months = buildMonths(dayA.gan, dayB.gan, now);
+    const months = buildMonths(dayA.gan, dayB.gan, now, dayA.zhi, dayB.zhi);
     const digest = months[0]
       ? { label: months[0].label, tone: months[0].tone, text: C.digestLine(months[0].label, months[0].tone) }
       : null;
@@ -227,7 +221,7 @@ const Pair = (() => {
     };
   }
 
-  return { validateBirth, analyze, natal };
+  return { validateBirth, analyze, natal, buildMonths };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = Pair;

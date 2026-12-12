@@ -66,7 +66,7 @@ const PairUI = (() => {
     const gate = store().canAdd();
     const rows = people.map(p =>
       '<li class="pair-person">' +
-        '<span>' + esc(p.nickname || '未命名') + ' · ' + esc(p.birthDate) + (p.unknownTime ? ' · 不知道時辰' : ' · ' + esc(p.birthTime || '')) + '</span>' +
+        '<span>' + esc(p.nickname || '未命名') + ' · ' + esc((IapConfig.pair.relationTypes.find(t => t.id === p.relationType) || IapConfig.pair.relationTypes[0]).label) + ' · ' + esc(p.birthDate) + (p.unknownTime ? ' · 不知道時辰' : ' · ' + esc(p.birthTime || '')) + '</span>' +
         '<span class="pair-actions">' +
           '<button type="button" class="btn-mini" data-action="pair" data-id="' + esc(p.id) + '">與本人合盤</button>' +
           '<button type="button" class="btn-mini" data-action="edit" data-id="' + esc(p.id) + '">編輯</button>' +
@@ -104,6 +104,7 @@ const PairUI = (() => {
         '<h2>' + (editing ? '編輯合盤對象' : '新增另一個人') + '</h2>' +
         '<p class="hint">請確認對方知情或同意；對方資料只存在你的手機，不會上傳。</p>' +
         '<div class="field-row"><span class="field-label">暱稱</span><input type="text" name="nickname" maxlength="20" value="' + esc(p.nickname || '') + '" placeholder="（選填，只存這台裝置）"></div>' +
+        '<div class="field-row"><label for="pair-relation-type">關係類型</label><select id="pair-relation-type" name="relationType">' + IapConfig.pair.relationTypes.map(t => '<option value="' + esc(t.id) + '"' + ((p.relationType || 'general') === t.id ? ' selected' : '') + '>' + esc(t.label) + '</option>').join('') + '</select></div>' +
         '<div class="field-row"><span class="field-label">出生日期</span><input type="date" name="date" required min="1900-01-01" max="2100-12-31" value="' + esc(p.birthDate || '') + '"></div>' +
         '<div class="field-row"><span class="field-label">出生時間</span><input type="time" name="time" ' + (p.unknownTime ? '' : 'required') + ' value="' + esc(p.birthTime || '') + '"' + (p.unknownTime ? ' disabled' : '') + '></div>' +
         '<div class="field-row"><label class="inline"><input type="checkbox" name="unknown"' + (p.unknownTime ? ' checked' : '') + '> 不知道時辰</label></div>' +
@@ -158,6 +159,7 @@ const PairUI = (() => {
     const genderEl = form.querySelector('input[name="gender"]:checked');
     return {
       nickname: form.elements.nickname.value.trim(),
+      relationType: form.elements.relationType.value,
       birthDate: form.elements.date.value,
       birthTime: unknown ? null : form.elements.time.value,
       unknownTime: unknown,
@@ -208,8 +210,10 @@ const PairUI = (() => {
   }
 
   async function openResult(selfPerson, other, stored) {
-    const result = Pair.analyze(selfPerson, other, { lateZiMode: store().getLateZi(), now: new Date() });
+    const result = Pair.analyze(selfPerson, other, { lateZiMode: store().getLateZi(), now: new Date(), relationType: other.relationType });
     if (!result.ok) { state.banner = result.message; render(); return; }
+    state.personId = stored ? stored.id : null;
+    result.newMonth = store().isNewMonth(state.personId, result.months[0].key);
     state.result = result;
     state.otherNickname = String(other.nickname || '').slice(0, 20);
     state.shareNickname = false;
@@ -406,7 +410,6 @@ const PairUI = (() => {
         if (!confirm('刪除全部合盤對象、暱稱與合盤紀錄？你自己的出生資料不會被刪掉。')) return;
         store().clearAllPairData();
         Engine.setLateZiMode(IapConfig.lateZi.defaultMode);
-        events().track('pair_deleted_all');
         state = fresh();
         state.banner = '已刪除全部合盤資料。';
         render();
@@ -419,6 +422,7 @@ const PairUI = (() => {
   function onChange(ev) {
     const t = ev.target;
     if (t && t.name === 'share-nickname') { state.shareNickname = !!t.checked; return; }
+    if (t && t.name === 'relationType') events().track('pair_type_selected', { type: t.value });
     if (t && t.name === 'late-zi') {
       const mode = store().setLateZi(t.value);
       Engine.setLateZiMode(mode);
@@ -447,6 +451,20 @@ const PairUI = (() => {
     document.addEventListener('click', onClick);
     document.addEventListener('change', onChange);
     document.addEventListener('submit', onSubmit);
+    document.addEventListener('toggle', ev => {
+      const el=ev.target;
+      if (!el.open || !el.closest || !el.closest('#pair-root')) return;
+      if (el.hasAttribute('data-month-card')) {
+        if (!PairRender.can(access(),'monthCard')) return;
+        events().track('month_card_opened');
+        if (state.result && state.personId) {
+          store().markMonthSeen(state.personId,state.result.months[0].key);
+          state.result.newMonth=false;
+          const badge=el.querySelector('[data-month-badge]');if(badge) badge.remove();
+        }
+      } else if (el.hasAttribute('data-month-detail')) events().track('month_detail_expanded');
+      else if (el.dataset.reportSection) events().track('report_section_opened',{section:el.dataset.reportSection});
+    }, true);
     window.addEventListener('zwbz-cleared', () => {
       Engine.setLateZiMode(store().getLateZi());
       state = fresh();

@@ -20,7 +20,9 @@ const PairStore = (() => {
       people: 'zwbz.pairs' + ns,
       history: 'zwbz.pairs.history' + ns,
       lateZi: 'zwbz.pair.lateZi' + ns,
-      events: 'zwbz.pair.events' + ns
+      events: 'zwbz.pair.events' + ns,
+      monthSeen: 'zwbz.pair.monthSeen' + ns,
+      access: 'zwbz.pair.access' + ns
     };
     const config = typeof IapConfig !== 'undefined' ? IapConfig : require('./iap-config.js');
     const limitConfig = typeof opt.freeLimit === 'number' ? { value: opt.freeLimit, countsSelf: true } : (opt.freeLimit || config.freeLimit);
@@ -102,6 +104,7 @@ const PairStore = (() => {
     function remove(id) {
       write(keys.people, list().filter(p => p.id !== id));
       write(keys.history, history().filter(h => h.personId !== id));
+      const seen=read(keys.monthSeen,{});delete seen[id];write(keys.monthSeen,seen);
       return { ok: true, used: used() };
     }
 
@@ -140,11 +143,13 @@ const PairStore = (() => {
       return used() + ' / ' + freeLimit;
     }
 
+    function isNewMonth(personId, key) { return !!personId && read(keys.monthSeen,{})[personId] !== key; }
+    function markMonthSeen(personId, key) {
+      if (!personId || !/^\d{4}-\d{2}$/.test(key)) return;
+      const seen=read(keys.monthSeen,{});seen[personId]=key;write(keys.monthSeen,seen);
+    }
     function clearAllPairData() {
-      storage.removeItem(keys.people);
-      storage.removeItem(keys.history);
-      storage.removeItem(keys.events);
-      storage.removeItem(keys.lateZi);
+      Object.values(keys).forEach(key => storage.removeItem(key));
     }
 
     function dump() {
@@ -157,7 +162,7 @@ const PairStore = (() => {
     }
 
     return {
-      keys, list, used, canAdd, add, update, remove, get: id => list().find(p => p.id === id) || null,
+      isNewMonth, markMonthSeen, keys, list, used, canAdd, add, update, remove, get: id => list().find(p => p.id === id) || null,
       history, addHistory, getLateZi, setLateZi, counterLabel, clearAllPairData, dump
     };
   }

@@ -80,15 +80,24 @@ const PairRules = (() => {
     return { id: last.id, level: last.level, reason: last.reason };
   }
 
-  function monthTone(godA, godB) {
-    if (MONTH_TONE.tense.includes(godA) || MONTH_TONE.tense.includes(godB)) return '需多溝通';
-    if (MONTH_TONE.smooth.includes(godA) && MONTH_TONE.smooth.includes(godB)) return '順';
-    return '平';
+  function monthMatches(when, gods, branches) {
+    return Object.entries(when).every(([key, values]) => {
+      const pool = key.startsWith('god') ? gods : branches;
+      return key.endsWith('Both') ? pool.every(v => values.includes(v)) : pool.some(v => values.includes(v));
+    });
+  }
+  function monthTone(godA, godB, branchA, branchB) {
+    const rule = D.monthRules.find(r => r.kind === 'tone' && monthMatches(r.when, [godA,godB], [branchA,branchB]));
+    return rule ? rule.tone : '平';
+  }
+  function monthWatch(godA, godB, branchA, branchB) {
+    const hits = D.monthRules.filter(r => r.kind === 'watch' && Object.keys(r.when).length && monthMatches(r.when,[godA,godB],[branchA,branchB])).slice(0,3);
+    return (hits.length ? hits : D.monthRules.filter(r => r.kind === 'watch' && !Object.keys(r.when).length)).map(r => r.text);
   }
 
   return {
     LIU_HE, LIU_CHONG, SAN_HE, GAN_HE, HIDDEN_WEIGHTS, LEVELS, GRADE_RULES, MONTH_TONE,
-    branchRelation, zodiacRelation, stemHe, elementRelation, gradeFrom, monthTone, isXing
+    monthWatch, branchRelation, zodiacRelation, stemHe, elementRelation, gradeFrom, monthTone, isXing
   };
 })();
 

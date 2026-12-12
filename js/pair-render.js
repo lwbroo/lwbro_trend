@@ -36,27 +36,26 @@ const PairRender = (() => {
     );
   }
 
+  function config() { return typeof IapConfig !== 'undefined' ? IapConfig : require('./iap-config.js'); }
+  function can(access, feature) {
+    return !!(access && access.plus && (config().planFeatures[feature] || []).some(plan => access[plan]));
+  }
+  function paragraphs(text) { return String(text || '').split('\n\n').map(p => '<p>' + esc(p) + '</p>').join(''); }
+  function monthDetail(m) {
+    return '<p>' + esc(m.rhythm) + '</p><h4>適合一起做</h4><ul>' + (m.goodFor || []).map(t => '<li>' + esc(t) + '</li>').join('') + '</ul><h4>本月留意</h4><ul>' + (m.watchOuts || []).map(t => '<li>' + esc(t) + '</li>').join('') + '</ul><p>' + esc(m.opener) + '</p>';
+  }
   function renderReportHTML(result, access) {
-    if (!access || !access.plus) return '';
-    const modules = (result.report || []).map(mod =>
-      '<section class="pair-module"><h3>' + esc(mod.title) + reviewBadge() + '</h3><p>' + esc(mod.body) + '</p></section>'
-    ).join('');
-    const months = (result.months || []).map(m => '<li>' + esc(m.text) + '</li>').join('');
-    const digest = access.monthly && result.digest
-      ? '<section data-pair-digest><h3>本月流月運勢</h3><p>' + esc(result.digest.text) + '</p></section>'
-      : '';
-    const reportDisclaimer = (typeof IapConfig !== 'undefined')
-      ? IapConfig.copy.reportDisclaimer
-      : require('./iap-config.js').copy.reportDisclaimer;
-    return (
-      '<article data-pair-report>' +
-        '<p class="notice">' + esc(reportDisclaimer) + '</p>' +
-        modules +
-        '<section data-pair-months><h3>未來 12 個月</h3><ul>' + months + '</ul></section>' +
-        digest +
-        '<p class="hint">' + esc(reportDisclaimer) + '</p>' +
-      '</article>'
-    );
+    if (!can(access,'report')) return '';
+    const disclaimer=config().copy.reportDisclaimer;
+    const modules=(result.report || []).map(mod => '<details class="pair-module" data-report-section="' + esc(mod.id) + '" open><summary>' + esc(mod.title) + reviewBadge() + '</summary>' + paragraphs(mod.body.split(disclaimer).join('')) + '</details>').join('');
+    const months=can(access,'monthsSummary') ? '<section data-pair-months><h3>未來 12 個月</h3>' + (result.months || []).map(m => {
+      const summary=esc(m.label)+' · '+esc(m.startsOn)+' · '+esc(m.tone);
+      return can(access,'monthsDetail') ? '<details data-month-detail><summary>'+summary+'</summary><p>'+esc(m.text)+'</p>'+monthDetail(m)+'</details>' : '<p>'+summary+'<br>'+esc(m.text)+'</p>';
+    }).join('') + '</section>' : '';
+    const current=result.months && result.months[0];
+    const badge=can(access,'newMonthBadge') && result.newMonth ? '<span class="pair-month-badge" data-month-badge>本月流月已更新</span>' : '';
+    const card=can(access,'monthCard') && current ? '<details data-pair-digest data-month-card><summary>本月雙人流月卡 '+badge+'</summary><p class="hint">本月流月運勢 · 每月月柱更換後，這裡會更新</p><p>'+esc(current.label)+' · '+esc(current.startsOn)+' · '+esc(current.monthPillar)+'</p>'+monthDetail(current)+'</details>' : (access.lifetime && config().showMonthUpsellForLifetime ? '<button type="button" data-action="month-lock">查看月訂流月內容</button>' : '');
+    return '<article data-pair-report><p class="notice">'+esc(disclaimer)+'</p>'+modules+card+months+'<p class="hint">'+esc(disclaimer)+'</p></article>';
   }
 
   function renderResultHTML(result, access) {
@@ -123,7 +122,7 @@ const PairRender = (() => {
     return banner + body;
   }
 
-  return { devMode, esc, renderPreviewHTML, renderReportHTML, renderResultHTML, renderPaywallHTML, composeScreen };
+  return { can, devMode, esc, renderPreviewHTML, renderReportHTML, renderResultHTML, renderPaywallHTML, composeScreen };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = PairRender;

@@ -29,6 +29,7 @@ const PairCopy = (() => {
   const MISSING_TIME = unwrap(D.sentences.MISSING_TIME);
   const LET_STEP = unwrap(D.sentences.LET_STEP);
 
+  function monthDetail(tone) { return unwrap(D.sentences.monthDetail[tone]); }
   function typed(type, key, fallback) {
     const group = D.sentences.relationTypes[type];
     return group && group[key] ? unwrap(group[key]) : fallback;
@@ -131,7 +132,7 @@ const PairCopy = (() => {
   return {
     R1_LABEL, R2_LABEL, R4_LABEL, GOD_TEXT, TONE_ADVICE, FRICTION, QUESTIONS,
     SAME_CHART, MISSING_TIME, LET_STEP,
-    typed, disclaimer, previewDisclaimer, r1Line, friction, godSentence, monthLine, digestLine,
+    monthDetail, typed, disclaimer, previewDisclaimer, r1Line, friction, godSentence, monthLine, digestLine,
     elementLine, togetherLine, talkLine, moneyLine, homeLine, rulesLine, allStrings
   };
 })();

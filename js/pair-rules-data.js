@@ -333,7 +333,135 @@ const PairRulesData = (() => {
       "note": ""
     }
   ],
-  "monthRules": [],
+  "monthRules": [
+    {
+      "id": "month-opposed",
+      "kind": "tone",
+      "when": {
+        "branchAny": [
+          "duili"
+        ]
+      },
+      "text": "容易有不同步的節奏，可以先對齊期待。",
+      "reviewed": false,
+      "note": "",
+      "tone": "需多溝通"
+    },
+    {
+      "id": "month-tense",
+      "kind": "tone",
+      "when": {
+        "godAny": [
+          "正官",
+          "七殺",
+          "傷官",
+          "劫財"
+        ]
+      },
+      "text": "容易各想各的，可以先確認再決定。",
+      "reviewed": false,
+      "note": "",
+      "tone": "需多溝通"
+    },
+    {
+      "id": "month-both-he",
+      "kind": "tone",
+      "when": {
+        "branchBoth": [
+          "liuhe",
+          "sanhe"
+        ]
+      },
+      "text": "適合一起把說好的小事做完。",
+      "reviewed": false,
+      "note": "",
+      "tone": "順"
+    },
+    {
+      "id": "month-smooth",
+      "kind": "tone",
+      "when": {
+        "godBoth": [
+          "正印",
+          "偏印",
+          "比肩",
+          "食神"
+        ]
+      },
+      "text": "傾向有互相支持的空間，可以先安排一件小事。",
+      "reviewed": false,
+      "note": "",
+      "tone": "順"
+    },
+    {
+      "id": "month-default",
+      "kind": "tone",
+      "when": {},
+      "text": "可以先維持原本的聯繫節奏。",
+      "reviewed": false,
+      "note": "",
+      "tone": "平"
+    },
+    {
+      "id": "watch-opposed",
+      "kind": "watch",
+      "when": {
+        "branchAny": [
+          "duili"
+        ]
+      },
+      "text": "節奏容易不同步，可以先用一句話對過再決定。",
+      "reviewed": false,
+      "note": ""
+    },
+    {
+      "id": "watch-intense",
+      "kind": "watch",
+      "when": {
+        "godAny": [
+          "七殺",
+          "傷官"
+        ]
+      },
+      "text": "表達容易比較急，可以先重述對方的意思。",
+      "reviewed": false,
+      "note": ""
+    },
+    {
+      "id": "watch-both-he",
+      "kind": "watch",
+      "when": {
+        "branchBoth": [
+          "liuhe",
+          "sanhe"
+        ]
+      },
+      "text": "相處容易靠近，可以先確認彼此仍需要的空間。",
+      "reviewed": false,
+      "note": ""
+    },
+    {
+      "id": "watch-traditional",
+      "kind": "watch",
+      "when": {
+        "branchAny": [
+          "xing",
+          "hai"
+        ]
+      },
+      "text": "刑或害是傳統分類，小事容易卡住，可以先確認需要。",
+      "reviewed": false,
+      "note": ""
+    },
+    {
+      "id": "watch-default",
+      "kind": "watch",
+      "when": {},
+      "text": "安排容易各有期待，可以先約定這週一起做的小事。",
+      "reviewed": false,
+      "note": ""
+    }
+  ],
   "sentences": {
     "R1_LABEL": {
       "same": {
@@ -1439,6 +1567,86 @@ const PairRulesData = (() => {
             "note": ""
           }
         ]
+      }
+    },
+    "monthDetail": {
+      "順": {
+        "rhythm": {
+          "id": "month-detail-0-rhythm",
+          "when": {},
+          "types": "*",
+          "text": "相處傾向比較有餘裕，可以先一起完成先前約定的小事。",
+          "reviewed": false,
+          "note": ""
+        },
+        "goodFor": {
+          "id": "month-detail-0-goodFor",
+          "when": {},
+          "types": "*",
+          "text": "適合一起整理一件生活小事。",
+          "reviewed": false,
+          "note": ""
+        },
+        "opener": {
+          "id": "month-detail-0-opener",
+          "when": {},
+          "types": "*",
+          "text": "這個月我們最想一起完成哪件小事？",
+          "reviewed": false,
+          "note": ""
+        }
+      },
+      "平": {
+        "rhythm": {
+          "id": "month-detail-1-rhythm",
+          "when": {},
+          "types": "*",
+          "text": "相處傾向維持原本步調，可以先確認本月各自的安排。",
+          "reviewed": false,
+          "note": ""
+        },
+        "goodFor": {
+          "id": "month-detail-1-goodFor",
+          "when": {},
+          "types": "*",
+          "text": "適合一起對齊這週的時間安排。",
+          "reviewed": false,
+          "note": ""
+        },
+        "opener": {
+          "id": "month-detail-1-opener",
+          "when": {},
+          "types": "*",
+          "text": "這個月我們想保留什麼聯繫節奏？",
+          "reviewed": false,
+          "note": ""
+        }
+      },
+      "需多溝通": {
+        "rhythm": {
+          "id": "month-detail-2-rhythm",
+          "when": {},
+          "types": "*",
+          "text": "相處容易各有優先順序，可以先說清楚期待再決定。",
+          "reviewed": false,
+          "note": ""
+        },
+        "goodFor": {
+          "id": "month-detail-2-goodFor",
+          "when": {},
+          "types": "*",
+          "text": "適合先交換各自最在意的一件事。",
+          "reviewed": false,
+          "note": ""
+        },
+        "opener": {
+          "id": "month-detail-2-opener",
+          "when": {},
+          "types": "*",
+          "text": "這個月有哪些期待想先一起對齊？",
+          "reviewed": false,
+          "note": ""
+        }
       }
     }
   }
