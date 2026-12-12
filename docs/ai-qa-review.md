@@ -7,7 +7,7 @@
 - 今日流運在 `js/ai.js`，POST `https://ziwei-bazi-ai-relay.kurtchiang.workers.dev/reading`；原問答在 `js/chat.js`，原路徑 `/chat`。
 - 原本兩者只有 `Content-Type: application/json`，**沒有 token、沒有登入驗證**。`AiReading.getClientId()` 從本機 `zwbz.client-id`（客製入口另加 namespace） 取得或產生隨機識別，傳給 Worker 做每日 KV 用量限制。AI 供應商憑證只由 Worker 的 `GROK_API_KEY` 讀取。
 - Worker 程式在 `ai-relay/worker.js`，設定在 `ai-relay/wrangler.toml`。本次只修改檔案，沒有部署。
-- 新問答沿用同一 Worker `/qa`；沒有第二個服務或前端供應商憑證。舊 `/chat` 關閉並回覆 `MONTHLY_REQUIRED`，舊前端傳輸退役，避免免費入口繞過新規則。既有 `/reading`、`/log` 及同步功能保留。
+- 新問答沿用同一 Worker `/qa`；沒有第二個服務或前端供應商憑證。舊 `/chat` 關閉並回覆 `MONTHLY_REQUIRED`，舊前端傳輸退役，避免免費入口繞過新規則。既有 `/reading`、`/log` 及同步功能保留。兩個仍載入舊 `chat.js` 的客製入口會清空並隱藏舊問答 DOM；不另做一套客製版月訂問答。
 - 每次 `/qa` 問答或額度查詢都使用 RevenueCat REST API v1 檢查 `ziweibazi_plus` 及指定 monthly 商品的有效期限、取消／退款狀態；預設拒絕 sandbox。買斷與免費無額度、無試用。
 - 問答歸戶使用 SDK CustomerInfo 的 `originalAppUserId`，伺服器再次以 RevenueCat 回覆的 `original_app_user_id` 正規化，讓別名／還原購買共用額度。ID 不送給模型。
 - 每帳戶一個 SQLite Durable Object（`AiQaQuota`），序列化同帳戶請求，避免 KV 最終一致性及並發 read-modify-write 超額。儲存只含目前 `{month,count}`，不存問題、回答、摘要或生辰。每月以 **Asia/Taipei 自然月**重置，下一次查詢／問答即歸零，沒有排程需求。

@@ -588,7 +588,7 @@
   $('#trend-metric').addEventListener('change', renderTrends);
 
   /* ================= AI 問答 ================= */
-  function renderChatTab() { AiQaUI.open('self'); }
+  function renderChatTab() { if (typeof AiQaUI !== 'undefined') AiQaUI.open('self'); }
 
   /* ================= 雲端同步 ================= */
   function renderSyncUI() {

@@ -164,3 +164,11 @@ test('SDK 更新即刷新身分與權限，active 快照已過期也不放行；
   c.updateCustomerInfo({entitlements:{active:{[Config.entitlementId]:{productIdentifier:lifetime,willRenew:false}}},activeSubscriptions:[monthly]});
   assert.equal(Render.can(c.snapshot().access,'aiQa'),true);
 });
+
+test('舊客製入口載入 chat.js 即移除問答 DOM 並隱藏入口，共用 App 不呼叫缺少的新模組',()=>{
+  let removed=false;const tab={hidden:false};
+  const document={getElementById:id=>{assert.equal(id,'tab-ai-chat');return {replaceChildren(){removed=true;}};},querySelector:()=>tab};
+  vm.runInNewContext(fs.readFileSync(require.resolve('../js/chat.js'),'utf8'),{document});
+  assert.equal(removed,true);assert.equal(tab.hidden,true);
+  assert.match(fs.readFileSync(require.resolve('../js/app.js'),'utf8'),/if \(typeof AiQaUI !== 'undefined'\) AiQaUI.open\('self'\)/);
+});
