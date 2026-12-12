@@ -5,7 +5,7 @@ const PairPurchases = (() => {
   'use strict';
 
   const ns = (typeof window !== 'undefined' && window.ZWBZ_NAMESPACE) ? window.ZWBZ_NAMESPACE : '';
-  const env = { native: false, online: true, apiKey: '', namespace: ns };
+  const env = { native: false, online: true, apiKey: '', platform: 'web', namespace: ns };
 
   function refreshEnv() {
     const cap = typeof window !== 'undefined' ? window.Capacitor : null;
@@ -13,7 +13,8 @@ const PairPurchases = (() => {
     env.online = typeof navigator === 'undefined' ? true : navigator.onLine !== false;
     env.apiKey = '';
     try {
-      const platform = cap && cap.getPlatform ? cap.getPlatform() : '';
+      const platform = cap && cap.getPlatform ? cap.getPlatform() : 'web';
+      env.platform = platform;
       if (platform === 'android') env.apiKey = IapConfig.apiKeys.android || '';
       else if (platform === 'ios') env.apiKey = IapConfig.apiKeys.ios || '';
     } catch (e) { env.apiKey = ''; }

@@ -70,7 +70,26 @@ const PurchasesCore = (() => {
     return String(pkg.product.priceString);
   }
 
-  function paywallModel({ config, storeProducts, native, online }) {
+  function validatePlatformCopy(config) {
+    if (!config.platformEnabled || !config.platformEnabled.android) return true;
+    const copy = config.copy && config.copy.android;
+    const required = ['autoRenew', 'cancel', 'lifetimeNote', 'withdrawal', 'pricePending'];
+    if (!copy || required.some(k => typeof copy[k] !== 'string' || !copy[k].trim() || copy[k].includes('【待填'))) {
+      throw new Error('Android 付費文案尚未填妥');
+    }
+    return true;
+  }
+
+  function platformEnabled(config, platform) {
+    // 這一版只有 iOS 購買實作。Android 文案欄位是預留，不能啟動計費。
+    return platform === 'ios' && (!config.platformEnabled || config.platformEnabled.ios === true);
+  }
+
+  function paywallModel({ config, storeProducts, native, online, platform }) {
+    const target = platform || (native ? 'ios' : 'web');
+    const isApple = target === 'ios';
+    const enabled = platformEnabled(config, target);
+    const platformCopy = isApple ? config.copy : (config.copy.android || {});
     const configured = isConfigured(config);
     const monthlyPrice = storeProducts && storeProducts.monthly && storeProducts.monthly.priceString || '';
     const lifetimePrice = storeProducts && storeProducts.lifetime && storeProducts.lifetime.priceString || '';
@@ -79,18 +98,21 @@ const PurchasesCore = (() => {
     let unavailable = '';
     if (!configured) unavailable = config.copy.unavailable;
     else if (!native) unavailable = config.copy.webOnly;
+    else if (!enabled) unavailable = config.copy.unavailable;
     else if (!on) unavailable = config.copy.offline;
     else if (!priceReady) unavailable = config.copy.productsFailed;
-    const purchaseVisible = !!(configured && native);
+    const purchaseVisible = !!(configured && native && enabled);
     return {
       configured,
+      platform: target,
+      isApple,
       native: !!native,
       online: on,
       unavailable,
       purchaseVisible,
       purchaseDisabled: !(purchaseVisible && on && priceReady),
       restoreVisible: true,
-      restoreDisabled: !(configured && native && on),
+      restoreDisabled: !(configured && native && enabled && on),
       monthly: {
         title: config.products.monthly.title,
         periodLabel: config.products.monthly.periodLabel,
@@ -111,11 +133,11 @@ const PurchasesCore = (() => {
         manageSubscriptions: config.links.manageSubscriptions
       },
       copy: {
-        autoRenew: config.copy.autoRenew,
-        cancel: config.copy.cancel,
-        lifetimeNote: config.copy.lifetimeNote,
-        withdrawal: config.copy.withdrawal,
-        pricePending: config.copy.pricePending,
+        autoRenew: platformCopy.autoRenew || '',
+        cancel: platformCopy.cancel || '',
+        lifetimeNote: platformCopy.lifetimeNote || '',
+        withdrawal: platformCopy.withdrawal || '',
+        pricePending: platformCopy.pricePending || (isApple ? config.copy.pricePending : config.copy.unavailable),
         reportDisclaimer: config.copy.reportDisclaimer,
         previewDisclaimer: config.copy.previewDisclaimer
       },
@@ -166,6 +188,8 @@ const PurchasesCore = (() => {
       return readCache();
     }
 
+    function enabled() { return platformEnabled(config, (env && env.platform) || (env && env.native ? 'ios' : 'web')); }
+
     function snapshot() {
       return {
         access: currentAccess(),
@@ -182,7 +206,7 @@ const PurchasesCore = (() => {
     }
 
     async function init() {
-      if (!env || !env.native || !isConfigured(config) || !isUsableKey(env.apiKey)) return snapshot();
+      if (!env || !env.native || !enabled() || !isConfigured(config) || !isUsableKey(env.apiKey)) return snapshot();
       try {
         await bridge.configure({ apiKey: env.apiKey });
         remember(await bridge.getCustomerInfo());
@@ -192,7 +216,7 @@ const PurchasesCore = (() => {
 
     async function loadOfferings() {
       packages = { monthly: null, lifetime: null };
-      if (!env || !env.native || !isConfigured(config)) return packages;
+      if (!env || !env.native || !enabled() || !isConfigured(config)) return packages;
       try {
         const offerings = await bridge.getOfferings();
         const monthlyPkg = pickPackage(offerings, config, 'monthly');
@@ -207,7 +231,7 @@ const PurchasesCore = (() => {
 
     async function purchase(which) {
       if (!env || env.online === false) return { status: 'network', access: currentAccess() };
-      if (!env.native || !isConfigured(config)) return { status: 'unavailable', access: currentAccess() };
+      if (!env.native || !enabled() || !isConfigured(config)) return { status: 'unavailable', access: currentAccess() };
       try {
         const offerings = await bridge.getOfferings();
         const pkg = pickPackage(offerings, config, which);
@@ -222,7 +246,7 @@ const PurchasesCore = (() => {
     }
 
     async function restore() {
-      if (!env || !env.native || !isConfigured(config)) return { status: 'unavailable', access: currentAccess() };
+      if (!env || !env.native || !enabled() || !isConfigured(config)) return { status: 'unavailable', access: currentAccess() };
       if (env.online === false) return { status: 'network', access: currentAccess() };
       try {
         const info = await bridge.restorePurchases();
@@ -239,7 +263,8 @@ const PurchasesCore = (() => {
         config,
         storeProducts: packages,
         native: !!(env && env.native),
-        online: !env || env.online !== false
+        online: !env || env.online !== false,
+        platform: env && env.platform
       });
     }
 
@@ -248,7 +273,7 @@ const PurchasesCore = (() => {
 
   return {
     isUsableKey, isConfigured, resolveAccess, classifyPurchaseError,
-    pickPackage, paywallModel, feedback, createPurchaseController, emptyAccess
+    pickPackage, paywallModel, feedback, createPurchaseController, emptyAccess, validatePlatformCopy, platformEnabled
   };
 })();
 
