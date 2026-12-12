@@ -129,17 +129,21 @@ const PairUI = (() => {
           : '<button type="button" class="btn-primary" data-action="unlock">解鎖完整報告</button><button type="button" class="btn-ghost" data-action="export-locked">匯出完整報告</button>') +
         '<button type="button" class="btn-ghost" data-action="back">返回</button>' +
       '</div>';
-    return renderHome() + PairRender.renderResultHTML(state.result, a) + actions + (state.paywall ? PairRender.renderPaywallHTML(PairPurchases.paywall()) : '');
+    return renderHome() + PairRender.renderResultHTML(state.result, a) + actions;
   }
 
   function render() {
     const root = document.getElementById('pair-root');
     if (!root) return;
     const banner = state.banner ? '<p class="notice" role="status">' + esc(state.banner) + '</p>' : '';
-    let body = renderHome();
-    if (state.view === 'form') body = renderForm();
-    if (state.view === 'result' && state.result) body = renderResult();
-    root.innerHTML = banner + body;
+    const onResult = state.view === 'result' && state.result;
+    root.innerHTML = PairRender.composeScreen(state, {
+      banner: banner,
+      home: state.view === 'form' || onResult ? '' : renderHome(),
+      form: state.view === 'form' ? renderForm() : '',
+      result: onResult ? renderResult() : '',
+      paywall: state.paywall ? PairRender.renderPaywallHTML(PairPurchases.paywall()) : ''
+    });
     refreshSettings();
     if (state.scrollPaywall) {
       state.scrollPaywall = false;
@@ -346,13 +350,23 @@ const PairUI = (() => {
     }
     if (action === 'unlock') { await openPaywall('preview'); return; }
     if (action === 'open-limit-paywall') {
+      const form = document.getElementById('pair-form');
+      const next = PairForm.openLimitPaywall(state, form ? readForm(form) : null);
+      state.paywall = next.paywall;
+      state.paywallSource = next.paywallSource;
+      state.scrollPaywall = next.scrollPaywall;
+      if (state.view === 'form') state.draft = next.draft;
       events().track('profile_limit_hit');
-      await openPaywall('limit');
+      events().track('paywall_shown', { source: 'limit' });
+      try { await PairPurchases.loadOfferings(); } catch (e) { /* 商品尚未設定時維持降級文案 */ }
+      render();
       return;
     }
     if (action === 'export-locked') { await openPaywall('export'); return; }
     if (action === 'close-paywall') {
-      state.paywall = false;
+      const next = PairForm.closePaywall(state);
+      state.paywall = next.paywall;
+      state.scrollPaywall = next.scrollPaywall;
       events().track('paywall_dismissed');
       render();
       return;

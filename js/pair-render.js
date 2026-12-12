@@ -100,7 +100,20 @@ const PairRender = (() => {
     );
   }
 
-  return { esc, renderPreviewHTML, renderReportHTML, renderResultHTML, renderPaywallHTML };
+  /**
+   * 首頁、表單、結果頁都可附上付費牆。關掉時只拿掉付費牆，畫面其餘部分留著。
+   */
+  function composeScreen(state, chunks) {
+    const banner = (chunks && chunks.banner) || '';
+    let body = '';
+    if (state.view === 'form') body = (chunks && chunks.form) || '';
+    else if (state.view === 'result' && state.result) body = (chunks && chunks.result) || '';
+    else body = (chunks && chunks.home) || '';
+    if (state.paywall) body += (chunks && chunks.paywall) || '';
+    return banner + body;
+  }
+
+  return { esc, renderPreviewHTML, renderReportHTML, renderResultHTML, renderPaywallHTML, composeScreen };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = PairRender;

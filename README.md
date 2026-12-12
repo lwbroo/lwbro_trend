@@ -76,9 +76,9 @@ js/store.js       localStorage 資料庫（記錄、匯出／匯入／合併）
 js/sync.js        雲端同步（GitHub Gist：自動發現／建立、拉取合併、自動上傳）
 js/charts.js      SVG 圖表（折線圖、長條圖，含 hover 提示）
 js/app.js         UI 主邏輯
-vendor/           排盤函式庫（lunar-javascript、iztro，皆 MIT）
-                  預設自動從 CDN 載入鎖定版本；想離線使用
-                  請依 vendor/README.md 下載兩個檔案放入此資料夾
+vendor/           排盤函式庫（lunar-javascript、iztro，皆 MIT，已納入版控）
+                  頁面先載這個資料夾，離線可排盤；CDN 只在檔案遺失時備援
+                  授權全文見 vendor/README.md
 oauth-relay/      GitHub OAuth 一鍵登入用的 Cloudflare Worker（選用，設定步驟見該資料夾 README）
 ```
 

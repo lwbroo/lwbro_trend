@@ -32,7 +32,23 @@ const PairForm = (() => {
     return { ok: true, banner: '', draft: null };
   }
 
-  return { remember, afterValidation };
+  /** 從首頁或表單打開限額付費牆。不改目前畫面，表單會留下草稿。 */
+  function openLimitPaywall(state, formValues) {
+    const next = Object.assign({}, state, {
+      paywall: true,
+      paywallSource: 'limit',
+      scrollPaywall: true
+    });
+    if (state.view === 'form') next.draft = formValues ? remember(formValues) : state.draft;
+    return next;
+  }
+
+  /** 關掉付費牆，回到打開前的畫面與草稿。 */
+  function closePaywall(state) {
+    return Object.assign({}, state, { paywall: false, scrollPaywall: false });
+  }
+
+  return { remember, afterValidation, openLimitPaywall, closePaywall };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = PairForm;
