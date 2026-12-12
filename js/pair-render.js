@@ -40,7 +40,14 @@ const PairRender = (() => {
   function can(access, feature) {
     return !!(access && access.plus && (config().planFeatures[feature] || []).some(plan => access[plan]));
   }
-  function paragraphs(text) { return String(text || '').split('\n\n').map(p => '<p>' + esc(p) + '</p>').join(''); }
+  function paragraphs(text) {
+    const limit=(typeof PairSections !== 'undefined' ? PairSections : require('./pair-sections.js')).LIMITS.paragraphChars;
+    return String(text || '').split('\n\n').flatMap(p => {
+      const chars=Array.from(p), rows=[];
+      for(let i=0;i<chars.length;i+=limit) rows.push(chars.slice(i,i+limit).join(''));
+      return rows;
+    }).map(p => '<p>' + esc(p) + '</p>').join('');
+  }
   function monthDetail(m) {
     return '<p>' + esc(m.rhythm) + '</p><h4>適合一起做</h4><ul>' + (m.goodFor || []).map(t => '<li>' + esc(t) + '</li>').join('') + '</ul><h4>本月留意</h4><ul>' + (m.watchOuts || []).map(t => '<li>' + esc(t) + '</li>').join('') + '</ul><p>' + esc(m.opener) + '</p>';
   }

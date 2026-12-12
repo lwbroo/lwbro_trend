@@ -138,3 +138,18 @@ test('T2 analyze 整合固定章節順序與依本月的三題開放問題', () 
   assert.equal(questions.bullets.length,3);assert.equal(questions.bullets[2],r.months[0].opener);
   assert.equal(r.report.filter(s=>s.body.includes(require('../js/pair-copy.js').SAME_CHART)).length,0);
 });
+
+test('T2 一百組整合 analyze 輸出非空、相同輸入完全一致且無原始生辰', t => {
+  let seed=20261212;const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+  const next=()=>person(`${1980+Math.floor(rnd()*40)}-${String(1+Math.floor(rnd()*12)).padStart(2,'0')}-${String(1+Math.floor(rnd()*28)).padStart(2,'0')}`,rnd()<.2);
+  let elapsed=0;
+  for(let i=0;i<100;i++) {
+    const a=next(),b=next(),options={now:NOW,relationType:['general','romantic','friend','family','work'][i%5]};
+    const start=performance.now(),r=Pair.analyze(a,b,options);elapsed+=performance.now()-start;
+    assert.equal(r.ok,true);assert.deepEqual(Pair.analyze(a,b,options),r);
+    r.report.forEach(section=>assert.ok(section.body.trim()));
+    const raw=JSON.stringify(r);assert.ok(!raw.includes(a.birthDate)&&!raw.includes(b.birthDate));
+    assert.deepEqual(Forbidden.scan(r.report.map(s=>s.body)),[]);
+  }
+  t.diagnostic('完整 analyze 平均 '+(elapsed/100).toFixed(2)+' ms（開發機，尚非手機實測）');
+});

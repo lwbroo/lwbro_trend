@@ -155,7 +155,11 @@ const PairUI = (() => {
     if (state.scrollPaywall) {
       state.scrollPaywall = false;
       const wall = document.getElementById('pair-paywall');
-      if (wall && wall.scrollIntoView) wall.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (wall && wall.scrollIntoView) {
+        const header=document.querySelector && document.querySelector('.app-header');
+        if (header) wall.style.scrollMarginTop=(header.getBoundingClientRect().height+16)+'px';
+        wall.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }
   }
 

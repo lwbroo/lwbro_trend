@@ -145,3 +145,14 @@ test('本機漏斗表只有 dev 模式可見且不呈現非計數資料', () => 
     if(oldStorage===undefined) delete global.localStorage; else global.localStorage=oldStorage;
   }
 });
+
+test('報告免責僅首尾各一次、每個顯示段落上限與新章節事件 id 同步', () => {
+  const html=PairRender.renderReportHTML(result,{plus:true,monthly:true});
+  assert.equal(html.split(IapConfig.copy.reportDisclaimer).length-1,2);
+  const modules=[...html.matchAll(/<details class="pair-module"[^>]*>([\s\S]*?)<\/details>/g)];
+  modules.forEach(([,body])=>{
+    const paragraphs=[...body.matchAll(/<p>(.*?)<\/p>/g)].map(m=>m[1]);
+    assert.ok(paragraphs.length<=3);paragraphs.forEach(p=>assert.ok(Array.from(p).length<=80));
+  });
+  const events=require('../js/pair-events.js');result.report.forEach(mod=>assert.ok(events.VALUES.section.includes(mod.id),mod.id));
+});

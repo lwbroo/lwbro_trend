@@ -169,7 +169,7 @@
     }
   },
   "date": "2026-12-12",
-  "method": "Installed Playwright and cached Chromium; isolated localStorage; synthetic sample data; external requests blocked.",
+  "method": "Preinstalled Playwright and cached Chromium; isolated localStorage; synthetic sample data; external requests blocked.",
   "limitations": [
     "Native navigator.share and iOS WKWebView saving need physical-device verification. Browser test forced canShare=false to exercise download fallback.",
     "Existing Today AI attempted two requests only during full reloads with a saved self profile. They were blocked before transmission and contained no synthetic other-person nickname, birth date or birth time. No external request occurred during pair operations."
