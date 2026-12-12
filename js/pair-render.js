@@ -4,6 +4,16 @@
 const PairRender = (() => {
   'use strict';
 
+  function devMode() {
+    try { return (typeof location !== 'undefined' && new URLSearchParams(location.search).get('dev') === '1') || (typeof localStorage !== 'undefined' && localStorage.getItem('zwbz.dev') === '1'); }
+    catch (e) { return false; }
+  }
+  function reviewHeader() {
+    if (!devMode()) return '';
+    const d = typeof PairRulesData !== 'undefined' ? PairRulesData : require('./pair-rules-data.js');
+    return '<p data-rule-review>' + esc(d.meta.rulesVersion) + ' · ' + esc(d.meta.reviewStatus) + '</p>';
+  }
+  function reviewBadge() { return devMode() ? ' <small class="pair-review">未審</small>' : ''; }
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
@@ -29,7 +39,7 @@ const PairRender = (() => {
   function renderReportHTML(result, access) {
     if (!access || !access.plus) return '';
     const modules = (result.report || []).map(mod =>
-      '<section class="pair-module"><h3>' + esc(mod.title) + '</h3><p>' + esc(mod.body) + '</p></section>'
+      '<section class="pair-module"><h3>' + esc(mod.title) + reviewBadge() + '</h3><p>' + esc(mod.body) + '</p></section>'
     ).join('');
     const months = (result.months || []).map(m => '<li>' + esc(m.text) + '</li>').join('');
     const digest = access.monthly && result.digest
@@ -50,7 +60,7 @@ const PairRender = (() => {
   }
 
   function renderResultHTML(result, access) {
-    return renderPreviewHTML(result) + renderReportHTML(result, access);
+    return reviewHeader() + renderPreviewHTML(result) + renderReportHTML(result, access);
   }
 
   function priceLine(model, priceString) {
@@ -113,7 +123,7 @@ const PairRender = (() => {
     return banner + body;
   }
 
-  return { esc, renderPreviewHTML, renderReportHTML, renderResultHTML, renderPaywallHTML, composeScreen };
+  return { devMode, esc, renderPreviewHTML, renderReportHTML, renderResultHTML, renderPaywallHTML, composeScreen };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = PairRender;

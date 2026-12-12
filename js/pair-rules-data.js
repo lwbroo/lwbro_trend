@@ -1,0 +1,1069 @@
+/* 由 npm run build:rules 產生，請改 data/pair-rules.json。 */
+const PairRulesData = (() => {
+  'use strict';
+  return {
+  "meta": {
+    "schemaVersion": 1,
+    "rulesVersion": "0.1.0",
+    "school": "（未選定，待 Kurt）",
+    "reviewStatus": "unreviewed",
+    "reviewer": {
+      "name": "",
+      "contact": "",
+      "reviewedAt": "",
+      "notes": ""
+    },
+    "changelog": [
+      {
+        "version": "0.1.0",
+        "date": "2026-12-12",
+        "by": "codex",
+        "note": "從 pair-rules.js／pair-copy.js 搬出"
+      }
+    ]
+  },
+  "tables": {
+    "liuHe": [
+      [
+        "子",
+        "丑"
+      ],
+      [
+        "寅",
+        "亥"
+      ],
+      [
+        "卯",
+        "戌"
+      ],
+      [
+        "辰",
+        "酉"
+      ],
+      [
+        "巳",
+        "申"
+      ],
+      [
+        "午",
+        "未"
+      ]
+    ],
+    "liuChong": [
+      [
+        "子",
+        "午"
+      ],
+      [
+        "丑",
+        "未"
+      ],
+      [
+        "寅",
+        "申"
+      ],
+      [
+        "卯",
+        "酉"
+      ],
+      [
+        "辰",
+        "戌"
+      ],
+      [
+        "巳",
+        "亥"
+      ]
+    ],
+    "sanHe": [
+      [
+        "申",
+        "子",
+        "辰"
+      ],
+      [
+        "寅",
+        "午",
+        "戌"
+      ],
+      [
+        "亥",
+        "卯",
+        "未"
+      ],
+      [
+        "巳",
+        "酉",
+        "丑"
+      ]
+    ],
+    "xingGroups": [
+      [
+        "寅",
+        "巳",
+        "申"
+      ],
+      [
+        "丑",
+        "戌",
+        "未"
+      ]
+    ],
+    "xingPair": [
+      [
+        "子",
+        "卯"
+      ]
+    ],
+    "ziXing": [
+      "辰",
+      "午",
+      "酉",
+      "亥"
+    ],
+    "liuHai": [
+      [
+        "子",
+        "未"
+      ],
+      [
+        "丑",
+        "午"
+      ],
+      [
+        "寅",
+        "巳"
+      ],
+      [
+        "卯",
+        "辰"
+      ],
+      [
+        "申",
+        "亥"
+      ],
+      [
+        "酉",
+        "戌"
+      ]
+    ],
+    "ganHe": [
+      [
+        "甲",
+        "己"
+      ],
+      [
+        "乙",
+        "庚"
+      ],
+      [
+        "丙",
+        "辛"
+      ],
+      [
+        "丁",
+        "壬"
+      ],
+      [
+        "戊",
+        "癸"
+      ]
+    ],
+    "sheng": {
+      "木": "火",
+      "火": "土",
+      "土": "金",
+      "金": "水",
+      "水": "木"
+    },
+    "ke": {
+      "木": "土",
+      "土": "水",
+      "水": "火",
+      "火": "金",
+      "金": "木"
+    },
+    "hiddenWeights": [
+      0.6,
+      0.3,
+      0.15
+    ],
+    "levels": [
+      "很貼近",
+      "頗契合",
+      "平順",
+      "需磨合",
+      "差異較大"
+    ],
+    "monthTone": {
+      "tense": [
+        "正官",
+        "七殺",
+        "傷官",
+        "劫財"
+      ],
+      "smooth": [
+        "正印",
+        "偏印",
+        "比肩",
+        "食神"
+      ]
+    }
+  },
+  "gradeRules": [
+    {
+      "id": "close-he",
+      "level": "很貼近",
+      "when": {
+        "r2": [
+          "liuhe"
+        ],
+        "r1": [
+          "same",
+          "a_sheng_b",
+          "b_sheng_a"
+        ]
+      },
+      "reason": "日支相合，五行又往同一個方向。",
+      "reviewed": false,
+      "note": ""
+    },
+    {
+      "id": "day-he",
+      "level": "頗契合",
+      "when": {
+        "r2": [
+          "liuhe"
+        ]
+      },
+      "reason": "日支有相合，相處時容易自然靠近。",
+      "reviewed": false,
+      "note": ""
+    },
+    {
+      "id": "stem-he",
+      "level": "頗契合",
+      "when": {
+        "r3": [
+          "he"
+        ],
+        "r1": [
+          "same",
+          "a_sheng_b",
+          "b_sheng_a"
+        ]
+      },
+      "reason": "日干相合，五行沒有互相牽制。",
+      "reviewed": false,
+      "note": ""
+    },
+    {
+      "id": "both-pull",
+      "level": "差異較大",
+      "when": {
+        "r1": [
+          "a_ke_b",
+          "b_ke_a"
+        ],
+        "r4": [
+          "duili"
+        ]
+      },
+      "reason": "五行互相牽制，年支又呈對立，步調差比較多。",
+      "reviewed": false,
+      "note": ""
+    },
+    {
+      "id": "day-pull",
+      "level": "需磨合",
+      "when": {
+        "r2": [
+          "duili"
+        ]
+      },
+      "reason": "日支呈對立，節奏容易互相拉扯。",
+      "reviewed": false,
+      "note": ""
+    },
+    {
+      "id": "day-friction",
+      "level": "需磨合",
+      "when": {
+        "r2": [
+          "xing",
+          "hai"
+        ]
+      },
+      "reason": "日支有刑或害的傳統分類，小事比較容易卡住。",
+      "reviewed": false,
+      "note": ""
+    },
+    {
+      "id": "stem-pull",
+      "level": "需磨合",
+      "when": {
+        "r1": [
+          "a_ke_b",
+          "b_ke_a"
+        ]
+      },
+      "reason": "五行互相牽制，適合先把期待講明白。",
+      "reviewed": false,
+      "note": ""
+    },
+    {
+      "id": "year-he",
+      "level": "頗契合",
+      "when": {
+        "r4": [
+          "sanhe",
+          "liuhe"
+        ]
+      },
+      "reason": "年支有相合的傳統分類，背景節奏比較近。",
+      "reviewed": false,
+      "note": ""
+    },
+    {
+      "id": "default",
+      "level": "平順",
+      "when": {},
+      "reason": "沒有特別強的相合或對立，日常看怎麼配合。",
+      "reviewed": false,
+      "note": ""
+    }
+  ],
+  "monthRules": [],
+  "sentences": {
+    "R1_LABEL": {
+      "same": {
+        "id": "r1_label-0",
+        "when": {},
+        "types": "*",
+        "text": "同五行",
+        "reviewed": false,
+        "note": ""
+      },
+      "a_sheng_b": {
+        "id": "r1_label-1",
+        "when": {},
+        "types": "*",
+        "text": "你生對方",
+        "reviewed": false,
+        "note": ""
+      },
+      "b_sheng_a": {
+        "id": "r1_label-2",
+        "when": {},
+        "types": "*",
+        "text": "對方生你",
+        "reviewed": false,
+        "note": ""
+      },
+      "a_ke_b": {
+        "id": "r1_label-3",
+        "when": {},
+        "types": "*",
+        "text": "你牽制對方",
+        "reviewed": false,
+        "note": ""
+      },
+      "b_ke_a": {
+        "id": "r1_label-4",
+        "when": {},
+        "types": "*",
+        "text": "對方牽制你",
+        "reviewed": false,
+        "note": ""
+      }
+    },
+    "R2_LABEL": {
+      "liuhe": {
+        "id": "r2_label-0",
+        "when": {},
+        "types": "*",
+        "text": "六合",
+        "reviewed": false,
+        "note": ""
+      },
+      "duili": {
+        "id": "r2_label-1",
+        "when": {},
+        "types": "*",
+        "text": "對立",
+        "reviewed": false,
+        "note": ""
+      },
+      "sanhe": {
+        "id": "r2_label-2",
+        "when": {},
+        "types": "*",
+        "text": "三合",
+        "reviewed": false,
+        "note": ""
+      },
+      "xing": {
+        "id": "r2_label-3",
+        "when": {},
+        "types": "*",
+        "text": "刑",
+        "reviewed": false,
+        "note": ""
+      },
+      "hai": {
+        "id": "r2_label-4",
+        "when": {},
+        "types": "*",
+        "text": "害",
+        "reviewed": false,
+        "note": ""
+      },
+      "none": {
+        "id": "r2_label-5",
+        "when": {},
+        "types": "*",
+        "text": "無特別關係",
+        "reviewed": false,
+        "note": ""
+      }
+    },
+    "R4_LABEL": {
+      "liuhe": {
+        "id": "r4_label-0",
+        "when": {},
+        "types": "*",
+        "text": "六合",
+        "reviewed": false,
+        "note": ""
+      },
+      "duili": {
+        "id": "r4_label-1",
+        "when": {},
+        "types": "*",
+        "text": "對立",
+        "reviewed": false,
+        "note": ""
+      },
+      "sanhe": {
+        "id": "r4_label-2",
+        "when": {},
+        "types": "*",
+        "text": "三合",
+        "reviewed": false,
+        "note": ""
+      },
+      "none": {
+        "id": "r4_label-3",
+        "when": {},
+        "types": "*",
+        "text": "無特別關係",
+        "reviewed": false,
+        "note": ""
+      }
+    },
+    "GOD_TEXT": {
+      "比肩": {
+        "id": "god_text-0",
+        "when": {},
+        "types": "*",
+        "text": "步調接近，容易一起做事，也容易各做各的。",
+        "reviewed": false,
+        "note": ""
+      },
+      "劫財": {
+        "id": "god_text-1",
+        "when": {},
+        "types": "*",
+        "text": "相處熱絡，時間與物品怎麼分配要先說清楚。",
+        "reviewed": false,
+        "note": ""
+      },
+      "食神": {
+        "id": "god_text-2",
+        "when": {},
+        "types": "*",
+        "text": "相處輕鬆，適合一起把想法做出來。",
+        "reviewed": false,
+        "note": ""
+      },
+      "傷官": {
+        "id": "god_text-3",
+        "when": {},
+        "types": "*",
+        "text": "想法很多，話說出口之前先停一下，比較不會擦到。",
+        "reviewed": false,
+        "note": ""
+      },
+      "正財": {
+        "id": "god_text-4",
+        "when": {},
+        "types": "*",
+        "text": "會在意生活怎麼安排，日常分工說明白就比較順。",
+        "reviewed": false,
+        "note": ""
+      },
+      "偏財": {
+        "id": "god_text-5",
+        "when": {},
+        "types": "*",
+        "text": "在意彈性，臨時的花費先講好誰負責。",
+        "reviewed": false,
+        "note": ""
+      },
+      "正官": {
+        "id": "god_text-6",
+        "when": {},
+        "types": "*",
+        "text": "在意責任與分際，規則說清楚會比較順。",
+        "reviewed": false,
+        "note": ""
+      },
+      "七殺": {
+        "id": "god_text-7",
+        "when": {},
+        "types": "*",
+        "text": "節奏快、要求高，壓力上來時先暫停再談。",
+        "reviewed": false,
+        "note": ""
+      },
+      "正印": {
+        "id": "god_text-8",
+        "when": {},
+        "types": "*",
+        "text": "容易互相照應，也要留一點各自的空間。",
+        "reviewed": false,
+        "note": ""
+      },
+      "偏印": {
+        "id": "god_text-9",
+        "when": {},
+        "types": "*",
+        "text": "想法獨特，需要多確認對方到底在意什麼。",
+        "reviewed": false,
+        "note": ""
+      }
+    },
+    "TONE_ADVICE": {
+      "順": {
+        "id": "tone_advice-0",
+        "when": {},
+        "types": "*",
+        "text": "適合把之前說好的小事做完，順手互相報備進度。",
+        "reviewed": false,
+        "note": ""
+      },
+      "平": {
+        "id": "tone_advice-1",
+        "when": {},
+        "types": "*",
+        "text": "沒有特別要緊張的傳統分類，維持原本的聯繫方式即可。",
+        "reviewed": false,
+        "note": ""
+      },
+      "需多溝通": {
+        "id": "tone_advice-2",
+        "when": {},
+        "types": "*",
+        "text": "容易各想各的，決定事先用一句話對過再做。",
+        "reviewed": false,
+        "note": ""
+      }
+    },
+    "FRICTION": {
+      "duili": {
+        "id": "friction-0",
+        "when": {},
+        "types": "*",
+        "text": "最容易卡關的地方：日支呈對立，節奏一快就容易互相拉扯。",
+        "reviewed": false,
+        "note": ""
+      },
+      "xing": {
+        "id": "friction-1",
+        "when": {},
+        "types": "*",
+        "text": "最容易卡關的地方：日支有刑的傳統分類，小事容易卡住。",
+        "reviewed": false,
+        "note": ""
+      },
+      "hai": {
+        "id": "friction-2",
+        "when": {},
+        "types": "*",
+        "text": "最容易卡關的地方：日支有害的傳統分類，好意也可能被聽岔。",
+        "reviewed": false,
+        "note": ""
+      },
+      "七殺": {
+        "id": "friction-3",
+        "when": {},
+        "types": "*",
+        "text": "最容易卡關的地方：要求一高，就先暫停再談。",
+        "reviewed": false,
+        "note": ""
+      },
+      "傷官": {
+        "id": "friction-4",
+        "when": {},
+        "types": "*",
+        "text": "最容易卡關的地方：話太直的時候，先停一下。",
+        "reviewed": false,
+        "note": ""
+      },
+      "劫財": {
+        "id": "friction-5",
+        "when": {},
+        "types": "*",
+        "text": "最容易卡關的地方：東西與時間怎麼分，要先說清楚。",
+        "reviewed": false,
+        "note": ""
+      },
+      "default": {
+        "id": "friction-6",
+        "when": {},
+        "types": "*",
+        "text": "最容易卡關的地方：步調不同時，先對一下期待再往下做。",
+        "reviewed": false,
+        "note": ""
+      }
+    },
+    "QUESTIONS": [
+      {
+        "id": "questions-0",
+        "when": {},
+        "types": "*",
+        "text": "最近一次你覺得被聽懂，是什麼時候？",
+        "reviewed": false,
+        "note": ""
+      },
+      {
+        "id": "questions-1",
+        "when": {},
+        "types": "*",
+        "text": "如果這週只調整一件小事，你希望是哪一件？",
+        "reviewed": false,
+        "note": ""
+      },
+      {
+        "id": "questions-2",
+        "when": {},
+        "types": "*",
+        "text": "對方做了什麼會讓你比較安心？",
+        "reviewed": false,
+        "note": ""
+      }
+    ],
+    "SAME_CHART": {
+      "id": "same_chart",
+      "when": {},
+      "types": "*",
+      "text": "兩人的生辰相同。傳統規則會看成同一組盤，實際相處仍看各自的選擇與環境。",
+      "reviewed": false,
+      "note": ""
+    },
+    "MISSING_TIME": {
+      "id": "missing_time",
+      "when": {},
+      "types": "*",
+      "text": "缺時柱，部分分析省略",
+      "reviewed": false,
+      "note": ""
+    },
+    "LET_STEP": {
+      "id": "let_step",
+      "when": {},
+      "types": "*",
+      "text": "各自先讓一步：先問對方在意的是事情本身，還是被理解。",
+      "reviewed": false,
+      "note": ""
+    },
+    "templates": {
+      "copy-0": {
+        "id": "copy-0",
+        "when": {},
+        "types": "*",
+        "text": "五行關係：",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-1": {
+        "id": "copy-1",
+        "when": {},
+        "types": "*",
+        "text": "（以你為甲、對方為乙）。",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-2": {
+        "id": "copy-2",
+        "when": {},
+        "types": "*",
+        "text": "傳統十神是「",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-3": {
+        "id": "copy-3",
+        "when": {},
+        "types": "*",
+        "text": "本月流月（",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-4": {
+        "id": "copy-4",
+        "when": {},
+        "types": "*",
+        "text": "）會隨月份更換。這個月的分類是「",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-5": {
+        "id": "copy-5",
+        "when": {},
+        "types": "*",
+        "text": "下個月起，這一段會改用新的月柱重算。",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-6": {
+        "id": "copy-6",
+        "when": {},
+        "types": "*",
+        "text": "你這邊",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-7": {
+        "id": "copy-7",
+        "when": {},
+        "types": "*",
+        "text": "偏少",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-8": {
+        "id": "copy-8",
+        "when": {},
+        "types": "*",
+        "text": "相對偏旺",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-9": {
+        "id": "copy-9",
+        "when": {},
+        "types": "*",
+        "text": "對方在",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-10": {
+        "id": "copy-10",
+        "when": {},
+        "types": "*",
+        "text": "上可以補你偏少的部分",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-11": {
+        "id": "copy-11",
+        "when": {},
+        "types": "*",
+        "text": "兩邊五行沒有特別一邊倒，日常按實際情況配合即可。",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-12": {
+        "id": "copy-12",
+        "when": {},
+        "types": "*",
+        "text": "。這是傳統分類的對照，不是身體或金錢上的判斷。",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-13": {
+        "id": "copy-13",
+        "when": {},
+        "types": "*",
+        "text": "日干相合",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-14": {
+        "id": "copy-14",
+        "when": {},
+        "types": "*",
+        "text": "年支",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-15": {
+        "id": "copy-15",
+        "when": {},
+        "types": "*",
+        "text": "傳統表上沒有對到明顯的相合。這不代表不能相處，只是沒有被分到相合一類。",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-16": {
+        "id": "copy-16",
+        "when": {},
+        "types": "*",
+        "text": "合得上的地方：",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-17": {
+        "id": "copy-17",
+        "when": {},
+        "types": "*",
+        "text": "溝通：你看對方時，",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-18": {
+        "id": "copy-18",
+        "when": {},
+        "types": "*",
+        "text": "正財",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-19": {
+        "id": "copy-19",
+        "when": {},
+        "types": "*",
+        "text": "偏財",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-20": {
+        "id": "copy-20",
+        "when": {},
+        "types": "*",
+        "text": "正財",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-21": {
+        "id": "copy-21",
+        "when": {},
+        "types": "*",
+        "text": "偏財",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-22": {
+        "id": "copy-22",
+        "when": {},
+        "types": "*",
+        "text": "生活資源：花費與分工會被注意到，適合先說好各自負責的部分。",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-23": {
+        "id": "copy-23",
+        "when": {},
+        "types": "*",
+        "text": "生活資源：這組十神沒有把花費標成主題，日常仍適合各自說清楚。",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-24": {
+        "id": "copy-24",
+        "when": {},
+        "types": "*",
+        "text": "正印",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-25": {
+        "id": "copy-25",
+        "when": {},
+        "types": "*",
+        "text": "偏印",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-26": {
+        "id": "copy-26",
+        "when": {},
+        "types": "*",
+        "text": "正官",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-27": {
+        "id": "copy-27",
+        "when": {},
+        "types": "*",
+        "text": "七殺",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-28": {
+        "id": "copy-28",
+        "when": {},
+        "types": "*",
+        "text": "家庭與責任：照顧和分際會被注意到，大事適合一起決定，也留一點各自的空間。",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-29": {
+        "id": "copy-29",
+        "when": {},
+        "types": "*",
+        "text": "家庭與責任：沒有被標成主要主題，大事仍適合一起決定。",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-30": {
+        "id": "copy-30",
+        "when": {},
+        "types": "*",
+        "text": "八字日柱的晚子時目前採用「",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-31": {
+        "id": "copy-31",
+        "when": {},
+        "types": "*",
+        "text": "」。年柱以立春換年，月柱以節氣換月。不同流派的分類不盡相同。本版整理八字關係，不含紫微跨盤。",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-32": {
+        "id": "copy-32",
+        "when": {},
+        "types": "*",
+        "text": "日支關係：",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-33": {
+        "id": "copy-33",
+        "when": {},
+        "types": "*",
+        "text": "2026年1月",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-34": {
+        "id": "copy-34",
+        "when": {},
+        "types": "*",
+        "text": "2026年1月",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-35": {
+        "id": "copy-35",
+        "when": {},
+        "types": "*",
+        "text": "火",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-36": {
+        "id": "copy-36",
+        "when": {},
+        "types": "*",
+        "text": "土",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-37": {
+        "id": "copy-37",
+        "when": {},
+        "types": "*",
+        "text": "火",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-38": {
+        "id": "copy-38",
+        "when": {},
+        "types": "*",
+        "text": "食神",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-39": {
+        "id": "copy-39",
+        "when": {},
+        "types": "*",
+        "text": "正財",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-40": {
+        "id": "copy-40",
+        "when": {},
+        "types": "*",
+        "text": "比肩",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-41": {
+        "id": "copy-41",
+        "when": {},
+        "types": "*",
+        "text": "比肩",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-42": {
+        "id": "copy-42",
+        "when": {},
+        "types": "*",
+        "text": "食神",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-43": {
+        "id": "copy-43",
+        "when": {},
+        "types": "*",
+        "text": "正印",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-44": {
+        "id": "copy-44",
+        "when": {},
+        "types": "*",
+        "text": "比肩",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-45": {
+        "id": "copy-45",
+        "when": {},
+        "types": "*",
+        "text": "比肩",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-46": {
+        "id": "copy-46",
+        "when": {},
+        "types": "*",
+        "text": "食神",
+        "reviewed": false,
+        "note": ""
+      },
+      "copy-47": {
+        "id": "copy-47",
+        "when": {},
+        "types": "*",
+        "text": "23:00–23:59 的日柱算當天（預設，與目前排盤相同）",
+        "reviewed": false,
+        "note": ""
+      }
+    }
+  }
+};
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = PairRulesData;
