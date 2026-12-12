@@ -221,6 +221,7 @@ const PairUI = (() => {
   async function openResult(selfPerson, other, stored) {
     const result = Pair.analyze(selfPerson, other, { lateZiMode: store().getLateZi(), now: new Date(), relationType: other.relationType });
     if (!result.ok) { state.banner = result.message; render(); return; }
+    state.otherPerson = { ...other };
     state.personId = stored ? stored.id : null;
     result.newMonth = store().isNewMonth(state.personId, result.months[0].key);
     state.result = result;
@@ -463,6 +464,10 @@ const PairUI = (() => {
     document.addEventListener('click', onClick);
     document.addEventListener('change', onChange);
     document.addEventListener('submit', onSubmit);
+    document.addEventListener('visibilitychange', () => {
+      const panel=document.getElementById('tab-pair');
+      if (!document.hidden && panel && panel.classList.contains('active')) { refreshCurrentResult(); render(); }
+    });
     document.addEventListener('toggle', ev => {
       const el=ev.target;
       if (!el.open || !el.closest || !el.closest('#pair-root')) return;
@@ -493,8 +498,19 @@ const PairUI = (() => {
     }).catch(() => { refreshSettings(); });
   }
 
+  function refreshCurrentResult() {
+    const self=selfProfile();
+    if (state.view !== 'result' || !state.otherPerson || !self) return;
+    const result=Pair.analyze(personFromProfile(self),state.otherPerson,{
+      lateZiMode:store().getLateZi(),now:new Date(),relationType:state.otherPerson.relationType
+    });
+    if (!result.ok) return;
+    result.newMonth=store().isNewMonth(state.personId,result.months[0].key);
+    state.result=result;
+  }
   function onTabOpen() {
     events().track('pair_tab_open');
+    refreshCurrentResult();
     render();
   }
 
