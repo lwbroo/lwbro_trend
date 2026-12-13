@@ -29,7 +29,7 @@
 1. **模型已定案**：`QA_MODEL` 預填 Cloudflare Workers AI `@cf/deepseek-ai/deepseek-v4.1-flash-1017`；日後同相容介面的 Workers AI 模型可只改此設定。OpenRouter Qwen3-235B 僅記錄為備援構想，沒有實作切換、端點或金鑰。既有今日流運的模型維持原狀。
 2. **旗標**：`IapConfig.aiQa.enabled=false`、Worker `QA_ENABLED="false"`。建議完成身分風險、政策、模型審查與 Kurt 部署後，再另行修改旗標；此 PR 不啟用正式功能。
 3. **隱私政策與 App Privacy**：審查 `store-listing/ai-qa-privacy-revision.md`，由 Kurt 發布政策／在 App Store Connect 更新標籤；本次沒有修改線上或 repo 根目錄的 `privacy.html`／`terms.html`。
-4. **額度／時區**：預設每月 30 次、Asia/Taipei 每月 1 日重置。預設只改共用 `IapConfig.aiQa.monthlyQuota` 即可調整前後端；toml 不重複指定額度。若環境另設 `QA_MONTHLY_QUOTA` 覆寫，須與前端常數同步。90／300 尚未定案，現值維持 30。後端才是權威，UI 顯示伺服器剩餘次數。
+4. **額度／時區**：每月定案 300 次、Asia/Taipei 每月 1 日重置。預設只改共用 `IapConfig.aiQa.monthlyQuota` 即可調整前後端；toml 不重複指定額度。若環境另設 `QA_MONTHLY_QUOTA` 覆寫，須與前端常數同步。Kurt 已於 2026-12-13 定案為 300 題。後端才是權威，UI 顯示伺服器剩餘次數。
 
 ## 模型設定、推理與繁中處理
 
@@ -43,7 +43,7 @@ Worker 以附 Apache-2.0 授權的 OpenCC ver.1.1.9 字詞資料做最長詞組�
 
 [模型單價](https://developers.cloudflare.com/workers-ai/models/deepseek-v4.1-flash-1017/)：input US$0.30／1M tokens、output US$1.20／1M、cache input US$0.006／1M。[Workers AI 計價](https://developers.cloudflare.com/workers-ai/platform/pricing/)：每日 10,000 免費 Neurons，超出 US$0.011／1k Neurons；此模型需要付費存取。本方案由 Kurt 啟用 [Workers Paid（每帳戶每月最低 US$5）](https://developers.cloudflare.com/workers/platform/pricing/)，不是每個用戶 US$5。
 
-以每題 1,500 input + 400 output tokens、不含 cache 折扣估算，每題 US$0.00093；每月 30 題 US$0.0279、90 題 US$0.0837、300 題 US$0.279。Kurt 工單的 NT$3.4／NT$11.2 是另一組評估假設，未當作保證。未含匯率、稅、Worker／DO 成本、失敗或被拒絕輸出、逾時生成費用；成功次數額度不是帳單硬上限。實際費用依用量帳單與當時模型價格。
+以每題 1,500 input + 400 output tokens、不含 cache 折扣估算，每題 US$0.00093；定案每月 300 題 US$0.279。Kurt 工單的 NT$3.4／NT$11.2 是另一組評估假設，未當作保證。未含匯率、稅、Worker／DO 成本、失敗或被拒絕輸出、逾時生成費用；成功次數額度不是帳單硬上限。實際費用依用量帳單與當時模型價格。
 
 ## Kurt 部署時的設定清單（本次未執行）
 
@@ -55,7 +55,7 @@ Worker 以附 Apache-2.0 授權的 OpenCC ver.1.1.9 字詞資料做最長詞組�
 | Worker var | `QA_MODEL` | `@cf/deepseek-ai/deepseek-v4.1-flash-1017`；缺值或 binding 缺漏則 fail closed |
 | Worker var | `QA_TEMPERATURE` | 預設 `0.4`，允許 0.3–0.5 |
 | Worker var | `QA_ENABLED` | 預設 `false`，Kurt 部署／審查後才決定啟用 |
-| 可選 Worker var | `QA_MONTHLY_QUOTA` | toml 不設定，預設共用 `aiQa.monthlyQuota=30`；若另覆寫須與 UI 同步 |
+| 可選 Worker var | `QA_MONTHLY_QUOTA` | toml 不設定，預設共用 `aiQa.monthlyQuota=300`；若另覆寫須與 UI 同步 |
 | Worker var | `QA_ALLOW_SANDBOX` | 預設未設定（拒絕）；若人工 sandbox 測試可於隔離環境設 `true` |
 | Worker var | `ALLOWED_ORIGIN` | 沿用目前 origin，需由 Kurt 驗證原生 App 的 CORS 行為 |
 | DO binding | `QA_QUOTA` → `AiQaQuota` | 同一 Worker 內的額度協調器，`ai-qa-v1` SQLite migration 已準備在 toml |
@@ -74,7 +74,7 @@ Kurt 操作順序（本次均未執行）：
 2. 在既有 Worker 套用此 toml 的 AI、KV、DO bindings 與 `ai-qa-v1` migration；保留 `QA_ENABLED="false"`。命名環境若使用 `[env.*]`，須在該環境明確補齊 bindings／vars。
 3. 確認 Worker 的 `REVENUECAT_SECRET_KEY` 只具查詢資格所需權限；本票不修改 RevenueCat。新問答不需要任何 AI 供應商 key，既有今日流運仍使用原 key。
 4. 由 Kurt 執行 `wrangler deploy --config ai-relay/wrangler.toml`（repo 根目錄），先使用隔離環境及虛構命盤驗證繁中、thinking 關閉、token 用量、延遲、取消／到期、還原及額度；不要以本次 mock 測試取代真實測試。Workers AI 沒有本機推理模擬，`wrangler dev` 也可能產生遠端費用。
-5. 確認既有身分冒用限制與政策揭露後，再由 Kurt 決定前端 `aiQa.enabled` 及 Worker `QA_ENABLED` 的啟用時機。額度預設維持 30。
+5. 確認既有身分冒用限制與政策揭露後，再由 Kurt 決定前端 `aiQa.enabled` 及 Worker `QA_ENABLED` 的啟用時機。額度依 Kurt 定案為每月 300 題。
 
 不需也沒有新增 RevenueCat／App Store Connect 商品、entitlement、原生外掛或 npm 依賴。所有 secret 的**值**都不得寫進 repo、文件、測試、PR 或截圖。Kurt 應先在隔離測試環境驗證月訂、買斷、取消、到期、還原與跨月，再決定正式部署與開啟；此 PR 只準備程式與設定。
 

@@ -7,7 +7,7 @@ ALLOWED_ORIGIN = "https://lwbroo.github.io"
 QA_ENABLED = "false"
 QA_MODEL = "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
 QA_TEMPERATURE = "0.4"
-# Monthly quota defaults to shared js/iap-config.js aiQa.monthlyQuota (30).
+# Monthly quota defaults to shared js/iap-config.js aiQa.monthlyQuota (300).
 # Optional QA_MONTHLY_QUOTA override must match the client configuration.
 
 [ai]

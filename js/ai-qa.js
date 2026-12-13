@@ -5,7 +5,7 @@ const AiQa = (() => {
   const schema = () => typeof AiQaSchema !== 'undefined' ? AiQaSchema : require('./ai-qa-schema.js');
   const messages = {
     CONSENT_REQUIRED:'請先閱讀並同意資料處理說明。', MONTHLY_REQUIRED:'AI 問答提供給合盤 Plus 月訂使用者。',
-    QUOTA_EXHAUSTED:'本月額度已用完，下個月 1 日重置', NETWORK:'網路連線失敗，請稍後再試。',
+    get QUOTA_EXHAUSTED() { return '本月額度已用完（每月 '+config().aiQa.monthlyQuota+' 次），下個月 1 日重置'; }, NETWORK:'網路連線失敗，請稍後再試。',
     TIMEOUT:'等候回覆逾時，請稍後再試。', UNAVAILABLE:'AI 問答尚未開放。',
     INVALID_QUESTION:'請輸入上限內的問題，並移除姓名、暱稱、日期、時間與聯絡資料。',
     SERVICE_UNAVAILABLE:'服務暫時無法回應，請稍後再試。', BUSY:'正在處理問題，請稍候。'
@@ -102,7 +102,7 @@ const AiQaUI = (() => {
     else if (!ctl.consented()) html += '<p>'+AiQa.consentCopy+'</p><button type="button" class="btn-primary" data-qa="agree">同意並開始</button><button type="button" class="btn-ghost" data-qa="back">不同意，返回</button>';
     else {
       const q = ctl.quota();
-      html += '<p data-qa-quota>'+ (q ? '本月剩餘 '+q.remaining+' 次' : '本月剩餘次數尚未取得') + '</p>';
+      html += '<p data-qa-quota>'+ (q ? '本月剩餘 '+q.remaining+' 次（每月 '+IapConfig.aiQa.monthlyQuota+' 次）' : '本月剩餘次數尚未取得') + '</p>';
       if (q && q.remaining === 0) html += '<p>'+AiQa.messages.QUOTA_EXHAUSTED+'</p>';
       else html += '<form id="ai-qa-form"><label for="ai-qa-question">你的問題（最多 '+IapConfig.aiQa.questionMaxChars+' 字）</label><textarea id="ai-qa-question" maxlength="'+IapConfig.aiQa.questionMaxChars+'" required'+(busy ? ' disabled' : '')+'></textarea><button type="submit" class="btn-primary"'+(busy ? ' disabled' : '')+'>送出</button></form>';
       const last = ctl.history().filter(r => r.scope === scope).at(-1);

@@ -10,7 +10,7 @@ const request=(action='ask')=>new Request('https://quota.internal',{method:'POST
 const success=()=>({choices:[{finish_reason:'stop',message:{content:'容易重視對話，可以先分享想法。'}}]});
 
 test('Worker 額度為設定常數、自然月在台北每月一日重置',async()=>{
-  const m=await load();assert.equal(m.monthlyQuota({}),Config.aiQa.monthlyQuota);
+  const m=await load();assert.equal(Config.aiQa.monthlyQuota,300);assert.equal(m.monthlyQuota({}),Config.aiQa.monthlyQuota);
   const previous=Config.aiQa.monthlyQuota;
   try {
     for(const quota of [90,300]) { Config.aiQa.monthlyQuota=quota;assert.equal(m.monthlyQuota({}),quota);assert.ok(Config.products.monthly.includes.includes(`AI 問答（每月 ${quota} 次）`)); }
@@ -69,16 +69,30 @@ test('Worker 成功才計次，超額不打 AI；狀態查詢免費；跨月歸�
 
 });
 
-test('Worker 併發請求序列化，額度剩一次只生成一個回答；不同帳戶互不影響',async()=>{
-  const {AiQaQuota}=await load();let calls=0;
+test('Worker 預設 300 題：第 300 題成功、第 301 題拒絕，併發不超額；自然月重置與帳戶隔離',async()=>{
+  const {AiQaQuota,monthKey}=await load();let calls=0;
   const settings={...env(),AI:{run:async()=>{calls++;await Promise.resolve();return success();}}};
-  const q=new AiQaQuota({storage:memory()},{...settings,QA_MONTHLY_QUOTA:'1'});
+  const storage=memory(),q=new AiQaQuota({storage},settings);
+  assert.equal((await (await q.fetch(request('status'))).json()).remaining,300);
+  for(let count=1;count<=298;count++) {
+    const r=await q.fetch(request());assert.equal(r.status,200);
+    assert.equal((await r.json()).remaining,300-count);
+  }
+  assert.equal((await (await q.fetch(request())).json()).remaining,1);
   const responses=await Promise.all(Array.from({length:8},()=>q.fetch(request())));
   assert.equal(responses.filter(r=>r.status===200).length,1);
-  assert.equal(responses.filter(r=>r.status===429).length,7);assert.equal(calls,1);
-  const other=new AiQaQuota({storage:memory()},{...settings,QA_MONTHLY_QUOTA:'1'});
-  assert.equal((await other.fetch(request())).status,200);
-
+  assert.equal((await responses.find(r=>r.status===200).json()).remaining,0);
+  for(const r of responses.filter(r=>r.status===429)) assert.equal((await r.json()).code,'QUOTA_EXHAUSTED');
+  assert.equal(responses.filter(r=>r.status===429).length,7);assert.equal(calls,300);
+  assert.equal((await (await q.fetch(request('status'))).json()).remaining,0);
+  assert.equal((await q.fetch(request())).status,429);assert.equal(calls,300);
+  assert.deepEqual(storage.dump(),{usage:{month:monthKey(),count:300}});
+  const other=new AiQaQuota({storage:memory()},settings);
+  assert.equal((await (await other.fetch(request())).json()).remaining,299);
+  await storage.put('usage',{month:'2020-01',count:300});
+  assert.equal((await (await q.fetch(request('status'))).json()).remaining,300);
+  assert.equal((await (await q.fetch(request())).json()).remaining,299);
+  assert.deepEqual(storage.dump(),{usage:{month:monthKey(),count:1}});
 });
 
 test('Worker binding 錯誤、逾時、空回答、禁詞、分數與 thinking／截斷輸出不扣次',async()=>{
@@ -122,7 +136,7 @@ test('Worker 未設定時 fail closed；route 只用 canonical ID 歸戶，模�
     calls.push(url);return Response.json({subscriber:{original_app_user_id:'canonical-fictional',entitlements:{[Config.entitlementId]:{expires_date:'2099-01-01'}},subscriptions:{[Config.products.monthly.productId]:{expires_date:'2099-01-01'}}}});
   };
   try {
-    const e={...env(),QA_QUOTA:{idFromName:id=>{assert.equal(id,'canonical-fictional');return id;},get:id=>({fetch:async r=>{assert.equal(id,'canonical-fictional');const p=await r.json();assert.deepEqual(p,{action:'status'});return Response.json({remaining:30});}})}};
+    const e={...env(),QA_QUOTA:{idFromName:id=>{assert.equal(id,'canonical-fictional');return id;},get:id=>({fetch:async r=>{assert.equal(id,'canonical-fictional');const p=await r.json();assert.deepEqual(p,{action:'status'});return Response.json({remaining:Config.aiQa.monthlyQuota});}})}};
     const r=await handleQa(req(),e,{'Access-Control-Allow-Origin':'https://example.test'});
     assert.equal(r.status,200);assert.equal(calls.length,1);assert.equal(r.headers.get('Access-Control-Allow-Origin'),'https://example.test');
   } finally {global.fetch=original;}
@@ -148,7 +162,7 @@ test('Worker 問答重新投影假資料，ID 不進模型，max tokens 與 prom
     const storage=memory(),object=new AiQaQuota({storage},e);
     e.QA_QUOTA={idFromName:id=>id,get:()=>object};
     const r=await handleQa(new Request('https://relay/qa',{method:'POST',body:JSON.stringify({action:'ask',scope:'pair',appUserID:'fictional-alias',summary:{self:chart,pair:chart},question:'如何溝通',nickname:'虛構阿甲',birthDate:'1982-03-17'})}),e,{});
-    assert.equal(r.status,200);assert.equal(modelCalls,1);assert.equal((await r.json()).remaining,29);
+    assert.equal(r.status,200);assert.equal(modelCalls,1);assert.equal((await r.json()).remaining,Config.aiQa.monthlyQuota-1);
     assert.doesNotMatch(JSON.stringify(storage.dump()),/虛構阿甲|如何溝通|容易|甲子/);
   } finally {global.fetch=original;}
 });

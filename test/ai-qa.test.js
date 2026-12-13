@@ -14,7 +14,7 @@ function controller(overrides={}) {
   const storage=memory(), requests=[];
   const c=Qa.create({storage,access:()=>({plus:true,monthly:true}),identity:()=>'$RCAnonymousID:fictional',events:Events.create(storage),transport:async(url,opts)=>{
     requests.push({url,body:JSON.parse(opts.body)});
-    return Response.json({reply:'容易重視交流，可以先分享想法。',month:new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'}).slice(0,7),remaining:29});
+    return Response.json({reply:'容易重視交流，可以先分享想法。',month:new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'}).slice(0,7),remaining:Config.aiQa.monthlyQuota-1});
   },...overrides});
   return {c,storage,requests};
 }
@@ -24,10 +24,22 @@ test.afterEach(()=>{Config.aiQa.enabled=false;});
 test('預設旗標關閉、月訂 includes 讀額度常數、買斷不宣稱問答',()=>{
   const raw=fs.readFileSync(require.resolve('../js/iap-config.js'),'utf8');
   assert.match(raw,/aiQa: \{ enabled: false/);
-  Config.aiQa.monthlyQuota=31;
-  assert.ok(Config.products.monthly.includes.includes('AI 問答（每月 31 次）'));
-  assert.ok(!Config.products.lifetime.includes.some(x=>x.includes('AI 問答')));
-  Config.aiQa.monthlyQuota=30;
+  assert.equal(Config.aiQa.monthlyQuota,300);
+  const previous=Config.aiQa.monthlyQuota;
+  try {
+    for(const quota of [300,317]) {
+      Config.aiQa.monthlyQuota=quota;
+      assert.ok(Config.products.monthly.includes.includes(`AI 問答（每月 ${quota} 次）`));
+      assert.equal(Qa.messages.QUOTA_EXHAUSTED,`本月額度已用完（每月 ${quota} 次），下個月 1 日重置`);
+      const t=ui({plus:true,monthly:true});t.ctx.UI.ctl.grant();
+      t.storage.setItem(t.ctx.UI.ctl.keys.quota,JSON.stringify({month:new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'}).slice(0,7),remaining:quota-1}));
+      t.ctx.UI.render();assert.ok(t.root.innerHTML.includes(`本月剩餘 ${quota-1} 次（每月 ${quota} 次）`));
+      t.storage.setItem(t.ctx.UI.ctl.keys.quota,JSON.stringify({month:new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'}).slice(0,7),remaining:0}));
+      t.ctx.UI.render();assert.ok(t.root.innerHTML.includes(Qa.messages.QUOTA_EXHAUSTED));
+      assert.doesNotMatch(t.root.innerHTML,/<textarea|ai-qa-form/);
+    }
+    assert.ok(!Config.products.lifetime.includes.some(x=>x.includes('AI 問答')));
+  } finally { Config.aiQa.monthlyQuota=previous; }
 });
 
 test('免費、買斷、月訂依 entitlement 及商品判斷；取消只撤問答，不撤既有報告',()=>{
@@ -64,7 +76,7 @@ test('payload 嚴格投影，假暱稱與生辰不出現；不送歷史對話到
   for(const secret of ['假名阿甲','1982-03-17','13:42','birthDate','birthTime','nickname','history']) assert.equal(text.includes(secret),false,secret);
   assert.equal(requests[0].url,Qa.ENDPOINT);
   assert.deepEqual(requests[0].body.summary.dayBranches,['寅','寅']);
-  assert.equal(c.quota().remaining,29);
+  assert.equal(c.quota().remaining,Config.aiQa.monthlyQuota-1);
   assert.equal(c.history().length,1);
 });
 
@@ -81,7 +93,7 @@ test('超額錯誤明確，前端不自動重試、不新增紀錄；網路與�
   const {c}=controller({transport:async()=>{calls++;return Response.json({code:'QUOTA_EXHAUSTED',month:new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'}).slice(0,7)},{status:429});}});c.grant();
   await assert.rejects(c.request('ask','self',{self:chart()},'如何溝通'),/QUOTA_EXHAUSTED/);
   assert.equal(calls,1);assert.equal(c.quota().remaining,0);assert.equal(c.history().length,0);
-  assert.equal(Qa.messages.QUOTA_EXHAUSTED,'本月額度已用完，下個月 1 日重置');
+  assert.equal(Qa.messages.QUOTA_EXHAUSTED,`本月額度已用完（每月 ${Config.aiQa.monthlyQuota} 次），下個月 1 日重置`);
   for(const [err,code] of [[new TypeError('failed'),'NETWORK'],[Object.assign(new Error(),{name:'AbortError'}),'TIMEOUT']]) {
     const t=controller({transport:async()=>{throw err;}});t.c.grant();
     await assert.rejects(t.c.request('status'),new RegExp(code));assert.equal(t.c.history().length,0);
@@ -119,7 +131,7 @@ test('清除與撤回發生於請求中，晚到的回覆不能重新寫入本�
   let finish;
   const {c,storage}=controller({transport:()=>new Promise(resolve=>{finish=resolve;})});c.grant();
   const pending=c.request('ask','pair',{self:chart(),pair:chart()},'如何溝通');
-  c.clear();finish(Response.json({reply:'可以先交流',month:'2026-12',remaining:29}));
+  c.clear();finish(Response.json({reply:'可以先交流',month:'2026-12',remaining:Config.aiQa.monthlyQuota-1}));
   await assert.rejects(pending,/CONSENT_REQUIRED/);
   assert.equal(c.history().length,0);assert.equal(storage.getItem(c.keys.consent),null);
 });

@@ -58,7 +58,7 @@ const IapConfig = {
     aiQa: ['monthly'], report: ['monthly', 'lifetime'], monthsSummary: ['monthly', 'lifetime'],
     monthsDetail: ['monthly'], monthCard: ['monthly'], newMonthBadge: ['monthly'], export: ['monthly', 'lifetime']
   },
-  aiQa: { enabled: false, monthlyQuota: 30, questionMaxChars: 200 },
+  aiQa: { enabled: false, monthlyQuota: 300, questionMaxChars: 200 },
   showMonthUpsellForLifetime: false,
   pair: {
     relationTypes: [
