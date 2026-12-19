@@ -9,7 +9,7 @@ const PairUI = (() => {
   let bound = false;
 
   function fresh() {
-    return { view: 'home', editingId: null, result: null, paywall: false, paywallSource: 'preview', banner: '', showExport: false, draft: null, scrollPaywall: false };
+    return { view: 'home', editingId: null, result: null, paywall: false, paywallSource: 'preview', banner: '', showExport: false, shareNickname: false, otherNickname: '', draft: null, scrollPaywall: false };
   }
   function store() { return PairStore.browser; }
   function events() { return PairEvents.browser; }
@@ -40,7 +40,7 @@ const PairUI = (() => {
     if (a.monthly) return '合盤 Plus 月訂使用中';
     if (a.lifetime) return '合盤 Plus 買斷使用中';
     if (a.plus) return '合盤 Plus 使用中';
-    return '免費方案（預覽卡，最多 ' + IapConfig.freePersonLimit + ' 位，含本人）';
+    return PairStore.limitLabel() + ' · 預覽卡';
   }
 
   function refreshSettings() {
@@ -49,10 +49,15 @@ const PairUI = (() => {
       const cur = store().getLateZi();
       box.innerHTML = IapConfig.lateZi.modes.map(m =>
         '<label class="inline"><input type="radio" name="late-zi" value="' + esc(m.id) + '"' + (m.id === cur ? ' checked' : '') + '> ' + esc(m.label) + '</label>'
-      ).join('');
+      ).join('') + '<p class="hint">' + (IapConfig.lateZi.alignZiwei ? '八字與紫微使用同一種算法' : '晚子時設定影響八字日柱；紫微維持原本時辰算法。') + '</p>';
     }
     const plan = document.getElementById('pair-plan');
-    if (plan) plan.textContent = planLabel();
+    if (plan) {
+      plan.textContent = planLabel();
+      let tools=document.getElementById('pair-plan-tools');
+      if (!tools) { tools=document.createElement('div'); tools.id='pair-plan-tools'; plan.after(tools); }
+      tools.innerHTML='<button type="button" class="btn-ghost" data-action="settings-paywall">查看方案</button>' + PairRender.renderFunnelHTML(events().snapshot().counts);
+    }
     const restore = document.getElementById('pair-restore-btn');
     if (restore) {
       const model = PairPurchases.paywall();
@@ -66,7 +71,7 @@ const PairUI = (() => {
     const gate = store().canAdd();
     const rows = people.map(p =>
       '<li class="pair-person">' +
-        '<span>' + esc(p.nickname || '未命名') + ' · ' + esc(p.birthDate) + (p.unknownTime ? ' · 不知道時辰' : ' · ' + esc(p.birthTime || '')) + '</span>' +
+        '<span>' + esc(p.nickname || '未命名') + ' · ' + esc((IapConfig.pair.relationTypes.find(t => t.id === p.relationType) || IapConfig.pair.relationTypes[0]).label) + ' · ' + esc(p.birthDate) + (p.unknownTime ? ' · 不知道時辰' : ' · ' + esc(p.birthTime || '')) + '</span>' +
         '<span class="pair-actions">' +
           '<button type="button" class="btn-mini" data-action="pair" data-id="' + esc(p.id) + '">與本人合盤</button>' +
           '<button type="button" class="btn-mini" data-action="edit" data-id="' + esc(p.id) + '">編輯</button>' +
@@ -88,7 +93,7 @@ const PairUI = (() => {
           '<button type="button" class="btn-primary" data-action="start"' + (self ? '' : ' disabled') + '>開始合盤</button>' +
         '</div>' +
         (gate.code === 'limit'
-          ? '<p class="hint">免費最多 ' + IapConfig.freePersonLimit + ' 位（含本人）。</p><button type="button" class="btn-primary" data-action="open-limit-paywall">看合盤 Plus</button>'
+          ? '<p class="hint">' + PairStore.limitLabel() + '。</p><button type="button" class="btn-primary" data-action="open-limit-paywall">看合盤 Plus</button>'
           : '') +
       '</div>' +
       (history ? '<div class="card"><h2>合盤紀錄</h2><ul>' + history + '</ul></div>' : '')
@@ -104,6 +109,7 @@ const PairUI = (() => {
         '<h2>' + (editing ? '編輯合盤對象' : '新增另一個人') + '</h2>' +
         '<p class="hint">請確認對方知情或同意；對方資料只存在你的手機，不會上傳。</p>' +
         '<div class="field-row"><span class="field-label">暱稱</span><input type="text" name="nickname" maxlength="20" value="' + esc(p.nickname || '') + '" placeholder="（選填，只存這台裝置）"></div>' +
+        '<div class="field-row"><label for="pair-relation-type">關係類型</label><select id="pair-relation-type" name="relationType">' + IapConfig.pair.relationTypes.map(t => '<option value="' + esc(t.id) + '"' + ((p.relationType || 'general') === t.id ? ' selected' : '') + '>' + esc(t.label) + '</option>').join('') + '</select></div>' +
         '<div class="field-row"><span class="field-label">出生日期</span><input type="date" name="date" required min="1900-01-01" max="2100-12-31" value="' + esc(p.birthDate || '') + '"></div>' +
         '<div class="field-row"><span class="field-label">出生時間</span><input type="time" name="time" ' + (p.unknownTime ? '' : 'required') + ' value="' + esc(p.birthTime || '') + '"' + (p.unknownTime ? ' disabled' : '') + '></div>' +
         '<div class="field-row"><label class="inline"><input type="checkbox" name="unknown"' + (p.unknownTime ? ' checked' : '') + '> 不知道時辰</label></div>' +
@@ -113,7 +119,7 @@ const PairUI = (() => {
         '</div>' +
         '<div class="field-row"><label class="inline"><input type="checkbox" name="consent"' + (p.consent ? ' checked' : '') + '> 我已確認對方知情或同意，或我只輸入不可識別資料</label></div>' +
         (editing ? '' : '<div class="field-row"><label class="inline"><input type="checkbox" name="save"' + (p.save === false || atLimit ? '' : ' checked') + '> 儲存到我的檔案</label></div>') +
-        (atLimit ? '<p class="notice">免費最多保存 ' + IapConfig.freePersonLimit + ' 位（含本人）。這次仍可看預覽，但不會新增存檔。</p><button type="button" class="btn-primary" data-action="open-limit-paywall">看合盤 Plus</button>' : '') +
+        (atLimit ? '<p class="notice">' + PairStore.limitLabel() + '。這次仍可看預覽，但不會新增存檔。</p><button type="button" class="btn-primary" data-action="open-limit-paywall">看合盤 Plus</button>' : '') +
         '<div class="pair-actions"><button type="submit" class="btn-primary">看預覽</button><button type="button" class="btn-ghost" data-action="back">返回</button></div>' +
       '</form>'
     );
@@ -122,9 +128,10 @@ const PairUI = (() => {
   function renderResult() {
     const a = access();
     const actions =
+      '<div class="field-row"><label class="inline"><input type="checkbox" id="pair-share-nickname" name="share-nickname"' + (state.shareNickname ? ' checked' : '') + '> 在圖上顯示暱稱</label><span class="hint">預設顯示為「我們」</span></div>' +
       '<div class="pair-actions">' +
         '<button type="button" class="btn-ghost" data-action="share">分享預覽卡</button>' +
-        (a.plus
+        (PairRender.can(a, 'export')
           ? '<button type="button" class="btn-ghost" data-action="export-png">匯出圖片</button><button type="button" class="btn-ghost" data-action="export-pdf">匯出 PDF</button>'
           : '<button type="button" class="btn-primary" data-action="unlock">解鎖完整報告</button><button type="button" class="btn-ghost" data-action="export-locked">匯出完整報告</button>') +
         '<button type="button" class="btn-ghost" data-action="back">返回</button>' +
@@ -148,7 +155,11 @@ const PairUI = (() => {
     if (state.scrollPaywall) {
       state.scrollPaywall = false;
       const wall = document.getElementById('pair-paywall');
-      if (wall && wall.scrollIntoView) wall.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (wall && wall.scrollIntoView) {
+        const header=document.querySelector && document.querySelector('.app-header');
+        if (header) wall.style.scrollMarginTop=(header.getBoundingClientRect().height+16)+'px';
+        wall.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }
   }
 
@@ -157,6 +168,7 @@ const PairUI = (() => {
     const genderEl = form.querySelector('input[name="gender"]:checked');
     return {
       nickname: form.elements.nickname.value.trim(),
+      relationType: form.elements.relationType.value,
       birthDate: form.elements.date.value,
       birthTime: unknown ? null : form.elements.time.value,
       unknownTime: unknown,
@@ -191,7 +203,7 @@ const PairUI = (() => {
         state.paywallSource = 'limit';
         state.scrollPaywall = true;
         events().track('paywall_shown', { source: 'limit' });
-        state.banner = '免費最多保存 ' + IapConfig.freePersonLimit + ' 位（含本人）。這次仍可看預覽，但不會新增存檔。';
+        state.banner = PairStore.limitLabel() + '。這次仍可看預覽，但不會新增存檔。';
       } else if (!added.ok) {
         state.banner = added.message || '無法儲存';
         render();
@@ -207,9 +219,14 @@ const PairUI = (() => {
   }
 
   async function openResult(selfPerson, other, stored) {
-    const result = Pair.analyze(selfPerson, other, { lateZiMode: store().getLateZi(), now: new Date() });
+    const result = Pair.analyze(selfPerson, other, { lateZiMode: store().getLateZi(), now: new Date(), relationType: other.relationType });
     if (!result.ok) { state.banner = result.message; render(); return; }
+    state.otherPerson = { ...other };
+    state.personId = stored ? stored.id : null;
+    result.newMonth = store().isNewMonth(state.personId, result.months[0].key);
     state.result = result;
+    state.otherNickname = String(other.nickname || '').slice(0, 20);
+    state.shareNickname = false;
     state.view = 'result';
     events().track('pair_preview_shown', { grade: result.grade.level, missingTime: result.missingTime });
     if (state.paywall) {
@@ -238,68 +255,56 @@ const PairUI = (() => {
     setTimeout(() => URL.revokeObjectURL(a.href), 1500);
   }
 
-  function drawLines(lines) {
-    const width = 720;
-    const canvas = document.createElement('canvas');
-    canvas.width = width;
-    const measure = canvas.getContext('2d');
-    measure.font = '28px sans-serif';
-    const wrapped = [];
-    lines.forEach(line => {
-      let buf = '';
-      Array.from(String(line)).forEach(ch => {
-        if (measure.measureText(buf + ch).width > width - 80) {
-          wrapped.push(buf);
-          buf = ch;
-        } else buf += ch;
-      });
-      if (buf) wrapped.push(buf);
-      wrapped.push('');
-    });
-    canvas.height = Math.max(240, 72 + wrapped.length * 40);
-    const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#f9f9f7';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = '#0b0b0b';
-    ctx.font = '28px sans-serif';
-    wrapped.forEach((line, i) => ctx.fillText(line, 40, 56 + i * 40));
-    return canvas;
-  }
-
   function canvasBlob(canvas, type) {
     return new Promise(resolve => canvas.toBlob(resolve, type || 'image/png', 0.92));
   }
 
-  async function sharePreview() {
-    const canvas = drawLines(PairExport.previewLines(state.result));
-    const blob = await canvasBlob(canvas, 'image/png');
-    const file = new File([blob], 'ziweibazi-pair-preview.png', { type: 'image/png' });
+  async function saveOrShare(blob, filename, title) {
+    const file = new File([blob], filename, { type: blob.type });
     try {
       if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title: '紫微八字合盤預覽' });
-      } else downloadBlob(blob, file.name);
+        await navigator.share({ files: [file], title });
+      } else downloadBlob(blob, filename);
     } catch (e) {
-      if (e && e.name === 'AbortError') return;
-      downloadBlob(blob, file.name);
+      if (e && e.name === 'AbortError') return false;
+      downloadBlob(blob, filename);
     }
-    events().track('pair_preview_shared');
+    return true;
+  }
+
+  async function sharePreview() {
+    const nicknameToggle = document.getElementById('pair-share-nickname');
+    const nickname = !!(nicknameToggle && nicknameToggle.checked);
+    const canvas = PairExport.drawPreview(state.result, {
+      showNickname: nickname,
+      nickname: state.otherNickname,
+      relationLabel: state.result.relationLabel || ''
+    });
+    events().track('share_card_created', { nickname });
+    const blob = await canvasBlob(canvas, 'image/png');
+    if (await saveOrShare(blob, PairExport.filename('preview'), '紫微八字合盤預覽')) {
+      events().track('pair_preview_shared', { nickname });
+    }
   }
 
   async function exportReport(format) {
     if (!access().plus) { await openPaywall('export'); return; }
-    const lines = PairExport.reportLines(state.result);
-    const canvas = drawLines(lines);
+    if (!PairRender.can(access(), 'export')) { await openPaywall('export'); return; }
+    const pages = PairExport.drawReportPages(state.result, access());
+    let blob;
     if (format === 'pdf') {
-      const blob = await canvasBlob(canvas, 'image/jpeg');
-      const bytes = new Uint8Array(await blob.arrayBuffer());
-      const pdf = PairExport.buildJpegPdf(bytes, canvas.width, canvas.height);
-      downloadBlob(new Blob([pdf], { type: 'application/pdf' }), 'ziweibazi-pair-report.pdf');
-      events().track('report_exported', { format: 'pdf' });
-      return;
+      const images = [];
+      for (const canvas of pages) {
+        const jpeg = await canvasBlob(canvas, 'image/jpeg');
+        images.push({ jpegBytes: new Uint8Array(await jpeg.arrayBuffer()), width: canvas.width, height: canvas.height });
+      }
+      blob = new Blob([PairExport.buildJpegPdfPages(images)], { type: 'application/pdf' });
+    } else {
+      blob = await canvasBlob(PairExport.joinPages(pages), 'image/png');
     }
-    const blob = await canvasBlob(canvas, 'image/png');
-    downloadBlob(blob, 'ziweibazi-pair-report.png');
-    events().track('report_exported', { format: 'png' });
+    if (await saveOrShare(blob, PairExport.filename(format), '紫微八字合盤報告')) {
+      events().track('report_exported', { format });
+    }
   }
 
   async function onAction(action, id) {
@@ -348,6 +353,9 @@ const PairUI = (() => {
       await openResult(personFromProfile(self), other, other);
       return;
     }
+    if (action === 'report-lock') { await openPaywall('report-lock'); return; }
+    if (action === 'month-lock') { await openPaywall('month-lock'); return; }
+    if (action === 'settings-paywall') { await openPaywall('settings'); const pair=document.querySelector('[data-tab="pair"]'); if(pair) pair.click(); return; }
     if (action === 'unlock') { await openPaywall('preview'); return; }
     if (action === 'open-limit-paywall') {
       const form = document.getElementById('pair-form');
@@ -409,13 +417,12 @@ const PairUI = (() => {
   function onClick(ev) {
     const btn = ev.target.closest('[data-action]');
     if (!btn) return;
-    if (btn.closest('#pair-root') || btn.id === 'pair-restore-btn' || btn.id === 'pair-delete-all') {
+    if (btn.closest('#pair-root') || btn.id === 'pair-restore-btn' || btn.id === 'pair-delete-all' || btn.dataset.action === 'settings-paywall') {
       ev.preventDefault();
       if (btn.id === 'pair-delete-all' || btn.dataset.action === 'delete-all-pairs') {
         if (!confirm('刪除全部合盤對象、暱稱與合盤紀錄？你自己的出生資料不會被刪掉。')) return;
         store().clearAllPairData();
         Engine.setLateZiMode(IapConfig.lateZi.defaultMode);
-        events().track('pair_deleted_all');
         state = fresh();
         state.banner = '已刪除全部合盤資料。';
         render();
@@ -427,6 +434,8 @@ const PairUI = (() => {
 
   function onChange(ev) {
     const t = ev.target;
+    if (t && t.name === 'share-nickname') { state.shareNickname = !!t.checked; return; }
+    if (t && t.name === 'relationType') events().track('pair_type_selected', { type: t.value });
     if (t && t.name === 'late-zi') {
       const mode = store().setLateZi(t.value);
       Engine.setLateZiMode(mode);
@@ -455,6 +464,24 @@ const PairUI = (() => {
     document.addEventListener('click', onClick);
     document.addEventListener('change', onChange);
     document.addEventListener('submit', onSubmit);
+    document.addEventListener('visibilitychange', () => {
+      const panel=document.getElementById('tab-pair');
+      if (!document.hidden && panel && panel.classList.contains('active')) { refreshCurrentResult(); render(); }
+    });
+    document.addEventListener('toggle', ev => {
+      const el=ev.target;
+      if (!el.open || !el.closest || !el.closest('#pair-root')) return;
+      if (el.hasAttribute('data-month-card')) {
+        if (!PairRender.can(access(),'monthCard')) return;
+        events().track('month_card_opened');
+        if (state.result && state.personId) {
+          store().markMonthSeen(state.personId,state.result.months[0].key);
+          state.result.newMonth=false;
+          const badge=el.querySelector('[data-month-badge]');if(badge) badge.remove();
+        }
+      } else if (el.hasAttribute('data-month-detail')) events().track('month_detail_expanded');
+      else if (el.dataset.reportSection) events().track('report_section_opened',{section:el.dataset.reportSection});
+    }, true);
     window.addEventListener('zwbz-cleared', () => {
       Engine.setLateZiMode(store().getLateZi());
       state = fresh();
@@ -471,8 +498,19 @@ const PairUI = (() => {
     }).catch(() => { refreshSettings(); });
   }
 
+  function refreshCurrentResult() {
+    const self=selfProfile();
+    if (state.view !== 'result' || !state.otherPerson || !self) return;
+    const result=Pair.analyze(personFromProfile(self),state.otherPerson,{
+      lateZiMode:store().getLateZi(),now:new Date(),relationType:state.otherPerson.relationType
+    });
+    if (!result.ok) return;
+    result.newMonth=store().isNewMonth(state.personId,result.months[0].key);
+    state.result=result;
+  }
   function onTabOpen() {
     events().track('pair_tab_open');
+    refreshCurrentResult();
     render();
   }
 

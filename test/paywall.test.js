@@ -43,7 +43,7 @@ test('月訂另外看得到本月流月', () => {
 
 test('付費牆寫出週期、自動續訂、取消方式與可設定連結', () => {
   const config = JSON.parse(JSON.stringify(IapConfig));
-  config.apiKeys = { ios: 'appl_testkey1234', android: '' };
+  config.apiKeys = { ios: 'test_' + 'x'.repeat(20), android: '' };
   config.links = {
     terms: 'https://example.com/terms',
     privacy: 'https://example.com/privacy',
@@ -94,7 +94,7 @@ test('未設定時付費牆是尚未開放購買，而且沒有購買按鈕', ()
 
 test('畫面原始碼不寫死價格與 product id', () => {
   const files = [
-    'js/pair-ui.js', 'js/pair-render.js', 'js/purchases.js', 'js/app.js', 'index.html', 'terms.html'
+    'js/pair-ui.js', 'js/pair-render.js', 'js/pair-export.js', 'js/pair-copy.js', 'js/pair-sections.js', 'js/pair-form.js', 'js/pair-rules-data.js', 'js/purchases.js', 'js/app.js', 'index.html', 'terms.html'
   ];
   const src = files.map(f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8')).join('\n');
   assert.equal(src.includes('NT$'), false);
@@ -106,4 +106,53 @@ test('畫面原始碼不寫死價格與 product id', () => {
   assert.equal(IapConfig.products.lifetime.referencePriceTwd, 599);
   assert.equal(IapConfig.entitlementId, 'ziweibazi_plus');
   assert.equal(IapConfig.offeringId, 'default');
+});
+
+test('Android 預留文案預設空白停用，DOM 沒有 Apple 專屬揭露', () => {
+  assert.deepEqual(IapConfig.platformEnabled, {ios:true,android:false});
+  for (const key of ['autoRenew','cancel','lifetimeNote','withdrawal','pricePending']) assert.equal(IapConfig.copy.android[key], '');
+  assert.equal(PurchasesCore.validatePlatformCopy(IapConfig), true);
+  const config = structuredClone(IapConfig);
+  config.apiKeys.ios = Array.from({length:20},(_,i)=>String.fromCharCode(97+i%26)).join('');
+  for (const platform of ['android','web']) {
+    const model = PurchasesCore.paywallModel({config,native:platform==='android',online:true,platform});
+    const html = PairRender.renderPaywallHTML(model);
+    assert.equal(model.purchaseVisible,false);
+    for (const phrase of ['Apple ID','App Store','Apple 訂閱管理頁','退款由 Apple']) assert.equal(html.includes(phrase),false,phrase);
+    assert.match(html,/還原購買/); assert.match(html,/使用條款/); assert.match(html,/隱私權政策/);
+  }
+  config.platformEnabled.android=true;
+  config.copy.android.autoRenew='【待填';
+  assert.throws(()=>PurchasesCore.validatePlatformCopy(config));
+});
+
+test('本機漏斗表只有 dev 模式可見且不呈現非計數資料', () => {
+  const oldLocation=global.location;
+  const oldStorage=global.localStorage;
+  try {
+    global.location={search:''};
+    global.localStorage={getItem:()=>null};
+    assert.equal(PairRender.renderFunnelHTML({pair_start:4}), '');
+    global.location.search='?dev=1';
+    let html=PairRender.renderFunnelHTML({pair_start:4,pair_preview_shown:3,paywall_shown:2,purchase_succeeded:1,report_opened:1,unknown:'不能顯示'});
+    for(const event of ['pair_start','pair_preview_shown','paywall_shown','purchase_succeeded','report_opened']) assert.match(html,new RegExp(event));
+    assert.equal(html.includes('不能顯示'),false);
+    global.location.search=''; global.localStorage={getItem:k=>k==='zwbz.dev'?'1':null};
+    html=PairRender.renderFunnelHTML({pair_start:'不能顯示'});
+    assert.match(html,/data-local-funnel/); assert.equal(html.includes('不能顯示'),false);
+  } finally {
+    if(oldLocation===undefined) delete global.location; else global.location=oldLocation;
+    if(oldStorage===undefined) delete global.localStorage; else global.localStorage=oldStorage;
+  }
+});
+
+test('報告免責僅首尾各一次、每個顯示段落上限與新章節事件 id 同步', () => {
+  const html=PairRender.renderReportHTML(result,{plus:true,monthly:true});
+  assert.equal(html.split(IapConfig.copy.reportDisclaimer).length-1,2);
+  const modules=[...html.matchAll(/<details class="pair-module"[^>]*>([\s\S]*?)<\/details>/g)];
+  modules.forEach(([,body])=>{
+    const paragraphs=[...body.matchAll(/<p>(.*?)<\/p>/g)].map(m=>m[1]);
+    assert.ok(paragraphs.length<=3);paragraphs.forEach(p=>assert.ok(Array.from(p).length<=80));
+  });
+  const events=require('../js/pair-events.js');result.report.forEach(mod=>assert.ok(events.VALUES.section.includes(mod.id),mod.id));
 });

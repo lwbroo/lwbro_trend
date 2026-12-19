@@ -1,0 +1,177 @@
+{
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "types": [
+    {
+      "type": "romantic",
+      "preview": "免費預覽 · 戀人",
+      "reportInDOM": 0,
+      "overflow": {
+        "scroll": 390,
+        "viewport": 390,
+        "overflow": []
+      }
+    },
+    {
+      "type": "friend",
+      "preview": "免費預覽 · 朋友",
+      "reportInDOM": 0,
+      "overflow": {
+        "scroll": 390,
+        "viewport": 390,
+        "overflow": []
+      }
+    },
+    {
+      "type": "family",
+      "preview": "免費預覽 · 家人",
+      "reportInDOM": 0,
+      "overflow": {
+        "scroll": 390,
+        "viewport": 390,
+        "overflow": []
+      }
+    },
+    {
+      "type": "work",
+      "preview": "免費預覽 · 同事／事業夥伴",
+      "reportInDOM": 0,
+      "overflow": {
+        "scroll": 390,
+        "viewport": 390,
+        "overflow": []
+      }
+    },
+    {
+      "type": "general",
+      "preview": "免費預覽 · 未指定",
+      "reportInDOM": 0,
+      "overflow": {
+        "scroll": 390,
+        "viewport": 390,
+        "overflow": []
+      }
+    }
+  ],
+  "screenshots": [
+    "docs/screenshots/pair-free.png",
+    "docs/screenshots/pair-paywall.png",
+    "docs/screenshots/pair-lifetime.png",
+    "docs/screenshots/pair-monthly.png",
+    "docs/screenshots/pair-dev.png",
+    "docs/screenshots/pair-share-card.png"
+  ],
+  "errors": [],
+  "requests": [
+    {
+      "phase": "dev-reload",
+      "hasOtherBirth": false,
+      "hasOtherNickname": false,
+      "hasOtherTime": false,
+      "operation": "existing-today-reading",
+      "blocked": true
+    },
+    {
+      "phase": "normal-reload",
+      "hasOtherBirth": false,
+      "hasOtherNickname": false,
+      "hasOtherTime": false,
+      "operation": "existing-today-reading",
+      "blocked": true
+    }
+  ],
+  "checks": {
+    "sharePath": "forced download fallback; native share requires iOS device",
+    "coldStart": {
+      "lunar": true,
+      "iztro": true,
+      "body": false
+    },
+    "pairTab": {
+      "x": 98.25,
+      "y": 130.390625,
+      "width": 58.40625,
+      "height": 41.5625
+    },
+    "nicknameDefault": false,
+    "previewDownload": "ziweibazi-pair-preview.png",
+    "paywall": {
+      "unavailable": "尚未開放購買",
+      "title": {
+        "x": 23,
+        "y": 202.09375,
+        "width": 344,
+        "height": 25.28125
+      },
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 172.953125
+      },
+      "restore": 1,
+      "buy": 0,
+      "titleFullyVisible": true
+    },
+    "lifetime": {
+      "report": 1,
+      "months": 1,
+      "details": 0,
+      "card": 0
+    },
+    "monthly": {
+      "details": 12,
+      "card": 1,
+      "badge": 1,
+      "expanded": true,
+      "seen": {
+        "entryCount": 1,
+        "monthKeys": [
+          "2026-12"
+        ]
+      },
+      "overflow": {
+        "scroll": 390,
+        "viewport": 390,
+        "overflow": []
+      }
+    },
+    "pdfFilename": "ziweibazi-pair-report.pdf",
+    "dev": {
+      "badge": 15,
+      "header": "0.1.0 · unreviewed",
+      "funnel": 1
+    },
+    "nonDev": {
+      "funnel": 0,
+      "badge": 0
+    },
+    "afterDelete": {},
+    "cdnRequests": 0,
+    "pairExternalRequests": 0,
+    "shareCard": {
+      "width": 1080,
+      "height": 1350,
+      "nicknameVisible": false,
+      "birthVisible": false,
+      "priceVisible": false,
+      "clippedText": false
+    },
+    "pdf": {
+      "tool": "pdfinfo 26.12.0",
+      "exitCode": 0,
+      "pages": 7,
+      "pageSize": "595 x 842 pts (A4)",
+      "version": "1.4",
+      "filename": "ziweibazi-pair-report.pdf"
+    }
+  },
+  "date": "2026-12-12",
+  "method": "Preinstalled Playwright and cached Chromium; isolated localStorage; synthetic sample data; external requests blocked.",
+  "limitations": [
+    "Native navigator.share and iOS WKWebView saving need physical-device verification. Browser test forced canShare=false to exercise download fallback.",
+    "Existing Today AI attempted two requests only during full reloads with a saved self profile. They were blocked before transmission and contained no synthetic other-person nickname, birth date or birth time. No external request occurred during pair operations."
+  ]
+}

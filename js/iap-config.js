@@ -12,6 +12,7 @@
 const IapConfig = {
   entitlementId: 'ziweibazi_plus',
   offeringId: 'default',
+  platformEnabled: { ios: true, android: false },
   subscriptionGroup: 'ziweibazi_plus',
   products: {
     monthly: {
@@ -26,8 +27,9 @@ const IapConfig = {
         '合盤完整報告不限次數',
         '存檔人數不限',
         '匯出圖片與 PDF',
-        '未來 12 個月運勢',
-        '每月更新的雙人流月運勢'
+        '12 個月詳細檢視',
+        '本月雙人流月卡與本月留意',
+        '每月月柱更換後，這裡會更新'
       ]
     },
     lifetime: {
@@ -41,7 +43,7 @@ const IapConfig = {
         '合盤完整報告不限次數',
         '存檔人數不限',
         '匯出圖片與 PDF',
-        '未來 12 個月運勢'
+        '12 個月簡表'
       ]
     }
   },
@@ -51,9 +53,22 @@ const IapConfig = {
     manageSubscriptions: 'https://apps.apple.com/account/subscriptions'
   },
   supportEmail: 'kurt.chiang@gmail.com',
-  freePersonLimit: 3,
+  planFeatures: {
+    report: ['monthly', 'lifetime'], monthsSummary: ['monthly', 'lifetime'],
+    monthsDetail: ['monthly'], monthCard: ['monthly'], newMonthBadge: ['monthly'], export: ['monthly', 'lifetime']
+  },
+  showMonthUpsellForLifetime: false,
+  pair: {
+    relationTypes: [
+      { id: 'general', label: '未指定' }, { id: 'romantic', label: '戀人' },
+      { id: 'friend', label: '朋友' }, { id: 'family', label: '家人' }, { id: 'work', label: '同事／事業夥伴' }
+    ]
+  },
+  freeLimit: { value: 3, countsSelf: true },
+  get freePersonLimit() { return this.freeLimit.value; },
   lateZi: {
     defaultMode: 'same-day',
+    alignZiwei: false,
     modes: [
       { id: 'same-day', label: '23:00–23:59 的日柱算當天（預設，與目前排盤相同）' },
       { id: 'next-day', label: '23:00–23:59 的日柱算次日' }
@@ -64,6 +79,8 @@ const IapConfig = {
     android: ''
   },
   copy: {
+    // Android 對應 iOS 欄位；填妥且人工確認前維持停用。
+    android: { autoRenew: '', cancel: '', lifetimeNote: '', withdrawal: '', pricePending: '' },
     autoRenew: '這是每月自動續訂。訂閱期長為 1 個月。費用會向你的 Apple ID 收取。除非你在本期結束至少 24 小時前關閉自動續訂，否則會自動續訂；續訂費會在本期結束前 24 小時內收取。',
     cancel: '取消方式：開啟 iPhone「設定」，點最上方的姓名，進入「訂閱項目」，選擇這項訂閱後取消。也可以開啟下方的 Apple 訂閱管理頁。取消後仍可使用到本期結束。',
     lifetimeNote: '買斷為一次性購買，不會自動續訂，也不會每月扣款。',

@@ -77,3 +77,32 @@ test('新增表單的看合盤 Plus 會打開付費牆並保留草稿，關掉�
   assert.match(back, /value="小名"/);
   assert.equal(back.includes('pair-paywall'), false);
 });
+
+test('報告鎖入口只有固定說明，買斷月訂提示預設隱藏且可由設定開啟', () => {
+  const config = require('../js/iap-config.js');
+  const result = {
+    preview: { level: '平順', reason: '容易保留各自節奏。', wuxingLine: '五行傾向互相支持。', dayBranchLine: '日支關係：六合。', friction: '可以先對過時間安排。', disclaimer: config.copy.previewDisclaimer },
+    report: [{ id: 'combo', title: '你們的組合', body: 'PRIVATE_REPORT_BODY' }],
+    months: [{ key: '2026-12', label: '流月', startsOn: '節換月起', text: 'SUMMARY_ONLY', tone: '平', rhythm: 'PRIVATE_MONTH_DETAIL', goodFor: [], watchOuts: [], opener: 'PRIVATE_MONTH_OPENER' }]
+  };
+  const free = PairRender.renderResultHTML(result, { plus: false, monthly: false, lifetime: false });
+  assert.match(free, /data-action="report-lock"/);
+  assert.match(free, /解鎖後可以查看雙人相處章節/);
+  for (const text of ['PRIVATE_REPORT_BODY', 'SUMMARY_ONLY', 'PRIVATE_MONTH_DETAIL', 'PRIVATE_MONTH_OPENER']) assert.equal(free.includes(text), false);
+  assert.equal(config.showMonthUpsellForLifetime, false);
+  const lifetimeAccess = { plus: true, monthly: false, lifetime: true };
+  const quiet = PairRender.renderResultHTML(result, lifetimeAccess);
+  assert.match(quiet, /SUMMARY_ONLY/);
+  assert.equal(quiet.includes('data-action="month-lock"'), false);
+  const previous = config.showMonthUpsellForLifetime;
+  try {
+    config.showMonthUpsellForLifetime = true;
+    const upsell = PairRender.renderResultHTML(result, lifetimeAccess);
+    assert.match(upsell, /data-action="month-lock"/);
+    assert.equal(upsell.includes('PRIVATE_MONTH_DETAIL'), false);
+    assert.equal(upsell.includes('PRIVATE_MONTH_OPENER'), false);
+    const monthly = PairRender.renderResultHTML(result, { plus: true, monthly: true, lifetime: false });
+    assert.equal(monthly.includes('data-action="month-lock"'), false);
+    assert.match(monthly, /PRIVATE_MONTH_DETAIL/);
+  } finally { config.showMonthUpsellForLifetime = previous; }
+});

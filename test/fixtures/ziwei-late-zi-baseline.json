@@ -1,0 +1,74 @@
+{
+  "23:00": {
+    "solarDate": "1990-7-11",
+    "lunarDate": "一九九〇年闰五月十九",
+    "chineseDate": "庚午 癸未 戊寅 壬子",
+    "time": "晚子時",
+    "timeRange": "23:00~00:00",
+    "earthlyBranchOfSoulPalace": "午",
+    "life": {
+      "earthlyBranch": "午",
+      "majorStars": [
+        "天機"
+      ]
+    }
+  },
+  "23:30": {
+    "solarDate": "1990-7-11",
+    "lunarDate": "一九九〇年闰五月十九",
+    "chineseDate": "庚午 癸未 戊寅 壬子",
+    "time": "晚子時",
+    "timeRange": "23:00~00:00",
+    "earthlyBranchOfSoulPalace": "午",
+    "life": {
+      "earthlyBranch": "午",
+      "majorStars": [
+        "天機"
+      ]
+    }
+  },
+  "23:59": {
+    "solarDate": "1990-7-11",
+    "lunarDate": "一九九〇年闰五月十九",
+    "chineseDate": "庚午 癸未 戊寅 壬子",
+    "time": "晚子時",
+    "timeRange": "23:00~00:00",
+    "earthlyBranchOfSoulPalace": "午",
+    "life": {
+      "earthlyBranch": "午",
+      "majorStars": [
+        "天機"
+      ]
+    }
+  },
+  "00:00": {
+    "solarDate": "1990-7-11",
+    "lunarDate": "一九九〇年闰五月十九",
+    "chineseDate": "庚午 癸未 丁丑 庚子",
+    "time": "早子時",
+    "timeRange": "00:00~01:00",
+    "earthlyBranchOfSoulPalace": "未",
+    "life": {
+      "earthlyBranch": "未",
+      "majorStars": [
+        "太陽",
+        "太陰"
+      ]
+    }
+  },
+  "00:30": {
+    "solarDate": "1990-7-11",
+    "lunarDate": "一九九〇年闰五月十九",
+    "chineseDate": "庚午 癸未 丁丑 庚子",
+    "time": "早子時",
+    "timeRange": "00:00~01:00",
+    "earthlyBranchOfSoulPalace": "未",
+    "life": {
+      "earthlyBranch": "未",
+      "majorStars": [
+        "太陽",
+        "太陰"
+      ]
+    }
+  }
+}

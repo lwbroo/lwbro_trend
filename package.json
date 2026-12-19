@@ -5,9 +5,11 @@
   "private": true,
   "scripts": {
     "build:purchases": "esbuild js/native/purchases-entry.js --bundle --format=iife --outfile=js/vendor/purchases-capacitor.js",
-    "build:www": "npm run build:purchases && node scripts/copy-vendor.js && rm -rf www && mkdir -p www && cp -r index.html privacy.html terms.html css js vendor www/ && node scripts/apply-iap-keys.js",
+    "build:www": "npm run build:rules && npm run build:purchases && node scripts/copy-vendor.js && rm -rf www && mkdir -p www && cp -r index.html privacy.html terms.html css js vendor www/ && node scripts/apply-iap-keys.js",
     "sync": "npm run build:www && npx cap sync",
-    "test": "node --test ./test/*.test.js"
+    "test": "node --test ./test/*.test.js",
+    "build:rules": "node scripts/build-pair-rules.js",
+    "check:rules-reviewed": "node scripts/build-pair-rules.js --check-reviewed"
   },
   "license": "UNLICENSED",
   "dependencies": {
