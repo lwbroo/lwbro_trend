@@ -28,7 +28,7 @@
 
 <main class="legal">
   <a class="back-link" href="index.html" onclick="if (document.referrer && document.referrer.indexOf(location.host) !== -1) { history.back(); return false; }">← 回到 App</a>
-  <p class="updated">最後更新：2026-09-04</p>
+  <p class="updated">最後更新：2026-12-12</p>
 
   <div class="card">
     <h2>這是什麼</h2>
@@ -43,6 +43,7 @@
       <li><b>出生資料</b>——姓名（選填）、出生日期、出生時間、性別，用來計算你的本命盤</li>
       <li><b>每日記錄</b>——你自己填寫的心情、精力、標籤、備註</li>
       <li><b>AI 問答的對話內容</b>——你在「AI 問答」分頁輸入的問題</li>
+      <li><b>合盤對象</b>——你為另一個人輸入的暱稱、出生日期、出生時間、性別。只為了在你的裝置上計算合盤</li>
     </ul>
     <p>不會蒐集：廣告識別碼、裝置指紋、使用行為分析、你的真實姓名以外的任何身分資訊。</p>
     <p>唯一的例外：App 發生錯誤時，會回報純技術性的診斷資訊（錯誤訊息、發生在哪個檔案/
@@ -55,9 +56,10 @@
     <p><b>預設情況</b>：以上資料只存在你自己裝置的瀏覽器本地儲存空間（localStorage），
     不會傳到任何伺服器，我們（開發者）完全看不到、也拿不到。清除瀏覽器資料或換裝置，
     這些資料就會消失（App 內建「匯出 JSON」可以自己備份）。</p>
-    <p><b>如果你選擇開啟「雲端同步」</b>：資料會存進<b>你自己 GitHub 帳號底下的私密 Gist</b>，
+    <p><b>合盤對象</b>：暱稱與生辰只存在這台裝置，不會上傳到我們的伺服器，也不會放進 GitHub 雲端同步。請只在對方知情或同意，或你只輸入無法識別身份的資料時使用。可在「設定 → 合盤與購買」刪除單筆或全部合盤資料。</p>
+    <p><b>如果你選擇開啟「雲端同步」</b>：你自己的出生資料與每日記錄會存進<b>你自己 GitHub 帳號底下的私密 Gist</b>，
     這是 GitHub 官方帳號功能，不是我們自己的伺服器，開發者一樣無法讀取你的 Gist 內容
-    （除非你自己選擇分享）。</p>
+    （除非你自己選擇分享）。合盤對象的生辰與暱稱不在這份同步資料裡。</p>
   </div>
 
   <div class="card">
@@ -70,8 +72,10 @@
         任何請求內容，純粹轉發。</li>
       <li><b>xAI（Grok）</b>——「今日運勢」與「AI 問答」功能會把你當天的八字／紫微流運計算結果
         （干支、十神、宮位等命理衍生資料，<b>不含姓名或完整生日</b>）以及你在 AI 問答輸入的文字，
-        送給 xAI 的 Grok 模型生成回覆內容。受
+        送給 xAI 的 Grok 模型生成回覆內容。合盤功能不會把生辰或暱稱送給這個服務。受
         <a href="https://x.ai/legal/privacy-policy" target="_blank" rel="noopener">xAI 隱私權政策</a> 規範。</li>
+      <li><b>RevenueCat 與 Apple</b>——若你在 iOS App 內購買合盤 Plus，購買狀態由 Apple 與 RevenueCat 處理。App 使用 RevenueCat 的匿名識別，不用你的姓名或生辰當帳號。用途是提供已購買的功能，以及 RevenueCat 的購買分析。受
+        <a href="https://www.revenuecat.com/privacy" target="_blank" rel="noopener">RevenueCat 隱私權政策</a>與 Apple 的條款規範。</li>
     </ul>
   </div>
 
@@ -88,7 +92,8 @@
     <h2>你可以自己控制的事</h2>
     <ul>
       <li>「設定 → 資料管理 → 匯出全部資料（JSON）」——隨時備份</li>
-      <li>「設定 → 資料管理 → 清除全部資料」——刪除裝置上的所有資料</li>
+      <li>「設定 → 資料管理 → 清除全部資料」——刪除裝置上的出生資料、每日記錄與合盤資料</li>
+      <li>「設定 → 合盤與購買 → 刪除全部合盤資料」——只刪合盤對象與合盤紀錄，保留你自己的出生資料</li>
       <li>「設定 → 雲端同步 → 中斷連線」——停止同步，本機資料保留</li>
       <li>想徹底刪除雲端資料，可以到你自己的 GitHub 帳號（gist.github.com）手動刪除對應的 Gist</li>
     </ul>

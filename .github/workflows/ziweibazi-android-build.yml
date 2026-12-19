@@ -34,6 +34,9 @@ jobs:
         run: npm ci
 
       - name: Build web assets + sync native project
+        env:
+          ZWBZ_REVENUECAT_IOS_PUBLIC_SDK_KEY: ${{ secrets.ZWBZ_REVENUECAT_IOS_PUBLIC_SDK_KEY }}
+          ZWBZ_REVENUECAT_ANDROID_PUBLIC_SDK_KEY: ${{ secrets.ZWBZ_REVENUECAT_ANDROID_PUBLIC_SDK_KEY }}
         run: npm run sync
 
       - name: Assemble debug APK

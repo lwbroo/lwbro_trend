@@ -66,6 +66,9 @@ const Store = (() => {
     localStorage.removeItem(PROFILE_KEY);
     localStorage.removeItem(RECORDS_KEY);
     localStorage.removeItem(SYNC_KEY);
+    ['zwbz.pairs', 'zwbz.pairs.history', 'zwbz.pair.events', 'zwbz.pair.lateZi'].forEach(k => {
+      localStorage.removeItem(k + NS);
+    });
   }
 
   /* ---------- 雲端同步設定 ---------- */
@@ -129,3 +132,5 @@ const Store = (() => {
     getSyncConfig, saveSyncConfig, clearSyncConfig
   };
 })();
+
+if (typeof module !== 'undefined' && module.exports) module.exports = Store;
