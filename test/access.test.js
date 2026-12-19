@@ -100,7 +100,7 @@ test('月訂與買斷共用 entitlement，流月只跟有效月訂', () => {
 });
 
 test('購買取消不解鎖；等待核准不解鎖；成功與還原才解開', async () => {
-  const config = withKeys({ ios: 'appl_testkey1234', android: '' });
+  const config = withKeys({ ios: 'test_' + 'x'.repeat(20), android: '' });
   let infoState = info({ product: null, entitlement: false });
   const offerings = {
     current: {
@@ -200,7 +200,7 @@ test('購買取消不解鎖；等待核准不解鎖；成功與還原才解開',
 });
 
 test('網頁版與離線不會開啟購買', () => {
-  const config = withKeys({ ios: 'appl_testkey1234', android: '' });
+  const config = withKeys({ ios: 'test_' + 'x'.repeat(20), android: '' });
   const web = PurchasesCore.paywallModel({ config, storeProducts: null, native: false, online: true });
   assert.equal(web.unavailable, '請在 App 內購買');
   assert.equal(web.purchaseVisible, false);
@@ -216,7 +216,7 @@ test('網頁版與離線不會開啟購買', () => {
 });
 
 test('買斷後檔案上限解除，免費仍然停在 3 位', () => {
-  const config = withKeys({ ios: 'appl_testkey1234', android: '' });
+  const config = withKeys({ ios: 'test_' + 'x'.repeat(20), android: '' });
   let access = { plus: false, monthly: false, lifetime: false };
   const storage = memory();
   const store = PairStore.create(storage, {

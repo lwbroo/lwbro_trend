@@ -5,6 +5,14 @@
 const PairStore = (() => {
   'use strict';
 
+  function limitLabel(config) {
+    const c = config || (typeof IapConfig !== 'undefined' ? IapConfig : require('./iap-config.js')).freeLimit;
+    return c.countsSelf ? '免費最多 ' + c.value + ' 位（含本人）' : '免費最多保存 ' + c.value + ' 位對方';
+  }
+  function relationType(type) {
+    const config = typeof IapConfig !== 'undefined' ? IapConfig : require('./iap-config.js');
+    return config.pair.relationTypes.some(t => t.id === type) ? type : 'general';
+  }
   function create(storage, options) {
     const opt = options || {};
     const ns = opt.namespace ? '.' + opt.namespace : ((typeof window !== 'undefined' && window.ZWBZ_NAMESPACE) ? '.' + window.ZWBZ_NAMESPACE : '');
@@ -12,9 +20,13 @@ const PairStore = (() => {
       people: 'zwbz.pairs' + ns,
       history: 'zwbz.pairs.history' + ns,
       lateZi: 'zwbz.pair.lateZi' + ns,
-      events: 'zwbz.pair.events' + ns
+      events: 'zwbz.pair.events' + ns,
+      monthSeen: 'zwbz.pair.monthSeen' + ns,
+      access: 'zwbz.pair.access' + ns
     };
-    const freeLimit = opt.freeLimit || (typeof IapConfig !== 'undefined' ? IapConfig.freePersonLimit : 3);
+    const config = typeof IapConfig !== 'undefined' ? IapConfig : require('./iap-config.js');
+    const limitConfig = typeof opt.freeLimit === 'number' ? { value: opt.freeLimit, countsSelf: true } : (opt.freeLimit || config.freeLimit);
+    const freeLimit = limitConfig.value;
     const defaultMode = opt.defaultMode || (typeof IapConfig !== 'undefined' ? IapConfig.lateZi.defaultMode : 'same-day');
 
     function read(key, fallback) {
@@ -30,9 +42,9 @@ const PairStore = (() => {
     function hasPlus() { return opt.hasPlus ? !!opt.hasPlus() : false; }
     function list() {
       const rows = read(keys.people, []);
-      return Array.isArray(rows) ? rows : [];
+      return Array.isArray(rows) ? rows.map(p => ({...p, relationType: relationType(p.relationType)})) : [];
     }
-    function used() { return (hasSelf() ? 1 : 0) + list().length; }
+    function used() { return (limitConfig.countsSelf && hasSelf() ? 1 : 0) + list().length; }
 
     function canAdd() {
       if (!hasSelf()) return { ok: false, code: 'need-self', used: used(), limit: freeLimit };
@@ -57,6 +69,7 @@ const PairStore = (() => {
       const row = {
         id: person.id || ('p_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8)),
         nickname: String(person.nickname || '').slice(0, 20),
+        relationType: relationType(person.relationType),
         birthDate: person.birthDate,
         birthTime: person.unknownTime ? null : person.birthTime,
         unknownTime: !!person.unknownTime,
@@ -78,6 +91,7 @@ const PairStore = (() => {
       people[idx] = {
         ...people[idx],
         nickname: String(person.nickname || '').slice(0, 20),
+        relationType: relationType(person.relationType),
         birthDate: person.birthDate,
         birthTime: person.unknownTime ? null : person.birthTime,
         unknownTime: !!person.unknownTime,
@@ -90,6 +104,7 @@ const PairStore = (() => {
     function remove(id) {
       write(keys.people, list().filter(p => p.id !== id));
       write(keys.history, history().filter(h => h.personId !== id));
+      const seen=read(keys.monthSeen,{});delete seen[id];write(keys.monthSeen,seen);
       return { ok: true, used: used() };
     }
 
@@ -128,11 +143,21 @@ const PairStore = (() => {
       return used() + ' / ' + freeLimit;
     }
 
+    function isNewMonth(personId, key) { return !!personId && read(keys.monthSeen,{})[personId] !== key; }
+    function markMonthSeen(personId, key) {
+      if (!personId || !/^\d{4}-\d{2}$/.test(key)) return;
+      const seen=read(keys.monthSeen,{});seen[personId]=key;write(keys.monthSeen,seen);
+    }
     function clearAllPairData() {
-      storage.removeItem(keys.people);
-      storage.removeItem(keys.history);
-      storage.removeItem(keys.events);
-      storage.removeItem(keys.lateZi);
+      Object.values(keys).forEach(key => storage.removeItem(key));
+      const qaKey = 'zwbz.aiQa.history' + ns;
+      try {
+        const records = JSON.parse(storage.getItem(qaKey) || '[]');
+        const remaining = records.filter(row => row.scope !== 'pair');
+        if (remaining.length) storage.setItem(qaKey, JSON.stringify(remaining));
+        else storage.removeItem(qaKey);
+      } catch (e) { storage.removeItem(qaKey); }
+      if (typeof window !== 'undefined') window.dispatchEvent(new Event('zwbz-pairs-cleared'));
     }
 
     function dump() {
@@ -145,7 +170,7 @@ const PairStore = (() => {
     }
 
     return {
-      keys, list, used, canAdd, add, update, remove, get: id => list().find(p => p.id === id) || null,
+      isNewMonth, markMonthSeen, keys, list, used, canAdd, add, update, remove, get: id => list().find(p => p.id === id) || null,
       history, addHistory, getLateZi, setLateZi, counterLabel, clearAllPairData, dump
     };
   }
@@ -157,7 +182,7 @@ const PairStore = (() => {
     })
     : null;
 
-  return { create, browser };
+  return { create, browser, limitLabel, relationType };
 })();
 
 if (typeof window !== 'undefined') window.PairStore = PairStore;

@@ -138,17 +138,36 @@ const Engine = (() => {
   }
 
   /* ---------- 紫微本命盤 ---------- */
-  function ziweiNatal(profile) {
+  function ziweiNatal(profile, options) {
     const { y, m, d, hh } = parseProfile(profile);
     const dateStr = `${y}-${m}-${d}`;
     const timeIndex = hourToTimeIndex(hh);
-    const astrolabe = iztro.astro.bySolar(dateStr, timeIndex, profile.gender, true, 'zh-TW');
-    return astrolabe;
+    const config = typeof IapConfig !== 'undefined' ? IapConfig : require('./iap-config.js');
+    if (!config.lateZi.alignZiwei || hh !== 23) {
+      return iztro.astro.bySolar(dateStr, timeIndex, profile.gender, true, 'zh-TW');
+    }
+    // iztro 2.5.8 defaults to dayDivide=forward: late Rat advances the
+    // day used for stars, while solarDate/lunarDate still describe the input.
+    // current keeps every date on the supplied day. Advance the input exactly
+    // once for next-day, and let iztro normalize its internal Rat index.
+    const date = new Date(y, m - 1, d + (resolveLateZiMode(options) === 'next-day' ? 1 : 0), 12);
+    const alignedDate = `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+    const previous = iztro.astro.getConfig();
+    try {
+      return iztro.astro.withOptions({
+        type: 'solar', dateStr: alignedDate, timeIndex,
+        gender: profile.gender, fixLeap: true, language: 'zh-TW',
+        config: { ...previous, dayDivide: 'current' }
+      });
+    } finally {
+      // iztro's config API is global: a single chart must not alter later charts.
+      iztro.astro.config(previous);
+    }
   }
 
   /* ---------- 任一日期的流運（八字視角＋紫微視角） ---------- */
-  function daily(profile, date) {
-    const natal = baziNatal(profile);
+  function daily(profile, date, options) {
+    const natal = baziNatal(profile, options);
     const dayMaster = natal.dayMaster;
     const solar = Solar.fromYmd(date.getFullYear(), date.getMonth() + 1, date.getDate());
     const lunar = solar.getLunar();
@@ -172,7 +191,7 @@ const Engine = (() => {
     try {
       const { y: by, m: bm, d: bd, hh, mm } = parseProfile(profile);
       const ec = Solar.fromYmdHms(by, bm, bd, hh, mm, 0).getLunar().getEightChar();
-      applySect(ec, null);
+      applySect(ec, options);
       const yun = ec.getYun(profile.gender === '男' ? 1 : 0);
       const targetYear = date.getFullYear();
       const hit = yun.getDaYun().find(dy => targetYear >= dy.getStartYear() && targetYear <= dy.getEndYear());
@@ -193,7 +212,7 @@ const Engine = (() => {
     };
 
     // 紫微流運
-    const astrolabe = ziweiNatal(profile);
+    const astrolabe = ziweiNatal(profile, options);
     const h = astrolabe.horoscope(date);
     const layer = (l) => ({
       ganZhi: l.heavenlyStem + l.earthlyBranch,
@@ -219,9 +238,9 @@ const Engine = (() => {
    * 趨勢分析用批次分析器：本命盤只建一次，之後逐日取比對維度。
    * 用法：const keysOf = Engine.createAnalyzer(profile); keysOf('2026-07-07')
    */
-  function createAnalyzer(profile) {
-    const natal = baziNatal(profile);
-    const astrolabe = ziweiNatal(profile);
+  function createAnalyzer(profile, options) {
+    const natal = baziNatal(profile, options);
+    const astrolabe = ziweiNatal(profile, options);
     const dayMaster = natal.dayMaster;
     const cache = new Map();
     return function trendKeys(dateStr) {
