@@ -23,14 +23,15 @@ const IapConfig = {
       periodLabel: '1 個月',
       periodIso: 'P1M',
       referencePriceTwd: 69,
-      includes: [
+      get includes() { return [
+        'AI 問答（每月 ' + IapConfig.aiQa.monthlyQuota + ' 次）',
         '合盤完整報告不限次數',
         '存檔人數不限',
         '匯出圖片與 PDF',
         '12 個月詳細檢視',
         '本月雙人流月卡與本月留意',
         '每月月柱更換後，這裡會更新'
-      ]
+      ]; }
     },
     lifetime: {
       productId: 'com.lwbroo.ziweibazi.plus.lifetime',
@@ -54,9 +55,10 @@ const IapConfig = {
   },
   supportEmail: 'kurt.chiang@gmail.com',
   planFeatures: {
-    report: ['monthly', 'lifetime'], monthsSummary: ['monthly', 'lifetime'],
+    aiQa: ['monthly'], report: ['monthly', 'lifetime'], monthsSummary: ['monthly', 'lifetime'],
     monthsDetail: ['monthly'], monthCard: ['monthly'], newMonthBadge: ['monthly'], export: ['monthly', 'lifetime']
   },
+  aiQa: { enabled: false, monthlyQuota: 300, questionMaxChars: 200 },
   showMonthUpsellForLifetime: false,
   pair: {
     relationTypes: [

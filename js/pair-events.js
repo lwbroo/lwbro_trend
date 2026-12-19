@@ -5,6 +5,8 @@ const PairEvents = (() => {
   'use strict';
 
   const ALLOWED = {
+    ai_qa_opened: ['scope'], ai_qa_asked: ['scope'],
+    ai_qa_quota_exhausted: [], ai_qa_consent_given: [],
     pair_tab_open: [],
     pair_start: [],
     pair_second_profile_saved: ['saved'],
@@ -32,7 +34,8 @@ const PairEvents = (() => {
 
   // 屬性只接受固定代碼或布林值，避免把任意文字留在本機事件中。
   const VALUES = {
-    source: ['preview', 'limit', 'export', 'report-lock', 'month-lock', 'settings'],
+    scope: ['self', 'pair'],
+    source: ['ai-qa', 'preview', 'limit', 'export', 'report-lock', 'month-lock', 'settings'],
     type: ['romantic', 'friend', 'family', 'work', 'general'],
     section: ['combo', 'together', 'stuck', 'aspects', 'elements', 'nayin', 'questions', 'rules',
       'strengths', 'elements-bidirectional', 'cross-pillars', 'gods', 'day-palace', 'cross', 'communication', 'conflict', 'repair', 'timing', 'home'],

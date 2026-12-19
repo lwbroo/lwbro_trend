@@ -41,12 +41,27 @@ const PairPurchases = (() => {
     env
   });
 
+  let listenerBound = false;
+  async function refresh() {
+    refreshEnv();
+    if (env.native && ctl.snapshot().configured && window.Purchases) {
+      try {
+        ctl.updateCustomerInfo(await bridge.getCustomerInfo());
+        window.dispatchEvent(new Event('zwbz-purchases-updated'));
+      } catch (e) { /* Server revalidates every question if this refresh is offline. */ }
+    }
+    return ctl.snapshot();
+  }
   async function init() {
     refreshEnv();
     const snap = await ctl.init();
     try {
-      if (env.native && window.Purchases && window.Purchases.addCustomerInfoUpdateListener) {
-        window.Purchases.addCustomerInfoUpdateListener(() => { refreshEnv(); ctl.init(); });
+      if (!listenerBound && env.native && window.Purchases && window.Purchases.addCustomerInfoUpdateListener) {
+        listenerBound = true;
+        window.Purchases.addCustomerInfoUpdateListener(info => {
+          ctl.updateCustomerInfo(info.customerInfo || info);
+          window.dispatchEvent(new Event('zwbz-purchases-updated'));
+        });
       }
     } catch (e) { /* 沒有監聽也不影響購買 */ }
     return snap;
@@ -58,7 +73,7 @@ const PairPurchases = (() => {
   function paywall() { refreshEnv(); return ctl.paywall(); }
   function feedback(status) { return ctl.feedback(status); }
 
-  return { init, loadOfferings, purchase, restore, snapshot, paywall, feedback };
+  return { init, refresh, loadOfferings, purchase, restore, snapshot, paywall, feedback };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = PairPurchases;

@@ -38,7 +38,7 @@ const PairRender = (() => {
 
   function config() { return typeof IapConfig !== 'undefined' ? IapConfig : require('./iap-config.js'); }
   function can(access, feature) {
-    return !!(access && access.plus && (config().planFeatures[feature] || []).some(plan => access[plan]));
+    return !!(access && access.plus && (feature !== 'aiQa' || !access.aiQaRevoked) && (config().planFeatures[feature] || []).some(plan => access[plan]));
   }
   function paragraphs(text) {
     const limit=(typeof PairSections !== 'undefined' ? PairSections : require('./pair-sections.js')).LIMITS.paragraphChars;
