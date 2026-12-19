@@ -1,0 +1,47 @@
+{
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "screens": [
+    {
+      "name": "self-entry",
+      "scroll": 390,
+      "viewport": 390
+    },
+    {
+      "name": "consent",
+      "scroll": 390,
+      "viewport": 390
+    },
+    {
+      "name": "answer",
+      "scroll": 390,
+      "viewport": 390
+    },
+    {
+      "name": "pair-entry",
+      "scroll": 390,
+      "viewport": 390
+    },
+    {
+      "name": "pair-answer",
+      "scroll": 390,
+      "viewport": 390
+    },
+    {
+      "name": "exhausted",
+      "scroll": 390,
+      "viewport": 390
+    },
+    {
+      "name": "lifetime-paywall",
+      "scroll": 390,
+      "viewport": 390
+    }
+  ],
+  "errors": [],
+  "qaRequests": 5,
+  "otherExternalRequests": 0,
+  "defaultFlagOff": true
+}

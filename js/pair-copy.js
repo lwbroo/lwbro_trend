@@ -3,63 +3,37 @@
  */
 const PairCopy = (() => {
   'use strict';
+  const D = typeof PairRulesData !== 'undefined' ? PairRulesData : require('./pair-rules-data.js');
 
-  const R1_LABEL = {
-    same: '同五行',
-    a_sheng_b: '你生對方',
-    b_sheng_a: '對方生你',
-    a_ke_b: '你牽制對方',
-    b_ke_a: '對方牽制你'
-  };
-  const R2_LABEL = {
-    liuhe: '六合',
-    duili: '對立',
-    sanhe: '三合',
-    xing: '刑',
-    hai: '害',
-    none: '無特別關係'
-  };
-  const R4_LABEL = {
-    liuhe: '六合',
-    duili: '對立',
-    sanhe: '三合',
-    none: '無特別關係'
-  };
-  const GOD_TEXT = {
-    比肩: '步調接近，容易一起做事，也容易各做各的。',
-    劫財: '相處熱絡，時間與物品怎麼分配要先說清楚。',
-    食神: '相處輕鬆，適合一起把想法做出來。',
-    傷官: '想法很多，話說出口之前先停一下，比較不會擦到。',
-    正財: '會在意生活怎麼安排，日常分工說明白就比較順。',
-    偏財: '在意彈性，臨時的花費先講好誰負責。',
-    正官: '在意責任與分際，規則說清楚會比較順。',
-    七殺: '節奏快、要求高，壓力上來時先暫停再談。',
-    正印: '容易互相照應，也要留一點各自的空間。',
-    偏印: '想法獨特，需要多確認對方到底在意什麼。'
-  };
-  const TONE_ADVICE = {
-    順: '適合把之前說好的小事做完，順手互相報備進度。',
-    平: '沒有特別要緊張的傳統分類，維持原本的聯繫方式即可。',
-    需多溝通: '容易各想各的，決定事先用一句話對過再做。'
-  };
-  const FRICTION = {
-    duili: '最容易卡關的地方：日支呈對立，節奏一快就容易互相拉扯。',
-    xing: '最容易卡關的地方：日支有刑的傳統分類，小事容易卡住。',
-    hai: '最容易卡關的地方：日支有害的傳統分類，好意也可能被聽岔。',
-    七殺: '最容易卡關的地方：要求一高，就先暫停再談。',
-    傷官: '最容易卡關的地方：話太直的時候，先停一下。',
-    劫財: '最容易卡關的地方：東西與時間怎麼分，要先說清楚。',
-    default: '最容易卡關的地方：步調不同時，先對一下期待再往下做。'
-  };
-  const QUESTIONS = [
-    '最近一次你覺得被聽懂，是什麼時候？',
-    '如果這週只調整一件小事，你希望是哪一件？',
-    '對方做了什麼會讓你比較安心？'
-  ];
-  const SAME_CHART = '兩人的生辰相同。傳統規則會看成同一組盤，實際相處仍看各自的選擇與環境。';
-  const MISSING_TIME = '缺時柱，部分分析省略';
-  const LET_STEP = '各自先讓一步：先問對方在意的是事情本身，還是被理解。';
+  function unwrap(v) {
+    if (v && typeof v === 'object' && 'text' in v) return v.text;
+    if (Array.isArray(v)) return v.map(unwrap);
+    if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k,x]) => [k,unwrap(x)]));
+    return v;
+  }
+  function allDataStrings(v) {
+    if (!v || typeof v !== 'object') return [];
+    if ('text' in v) return [v.text];
+    return Object.values(v).flatMap(allDataStrings);
+  }
 
+
+  const R1_LABEL = unwrap(D.sentences.R1_LABEL);
+  const R2_LABEL = unwrap(D.sentences.R2_LABEL);
+  const R4_LABEL = unwrap(D.sentences.R4_LABEL);
+  const GOD_TEXT = unwrap(D.sentences.GOD_TEXT);
+  const TONE_ADVICE = unwrap(D.sentences.TONE_ADVICE);
+  const FRICTION = unwrap(D.sentences.FRICTION);
+  const QUESTIONS = unwrap(D.sentences.QUESTIONS);
+  const SAME_CHART = unwrap(D.sentences.SAME_CHART);
+  const MISSING_TIME = unwrap(D.sentences.MISSING_TIME);
+  const LET_STEP = unwrap(D.sentences.LET_STEP);
+
+  function monthDetail(tone) { return unwrap(D.sentences.monthDetail[tone]); }
+  function typed(type, key, fallback) {
+    const group = D.sentences.relationTypes[type];
+    return group && group[key] ? unwrap(group[key]) : fallback;
+  }
   function configCopy() {
     if (typeof IapConfig !== 'undefined') return IapConfig.copy;
     return require('./iap-config.js').copy;
@@ -69,7 +43,7 @@ const PairCopy = (() => {
   function previewDisclaimer() { return configCopy().previewDisclaimer; }
 
   function r1Line(code) {
-    return '五行關係：' + R1_LABEL[code] + '（以你為甲、對方為乙）。';
+    return D.sentences.templates['copy-0'].text + R1_LABEL[code] + D.sentences.templates['copy-1'].text;
   }
 
   function friction(r2, god) {
@@ -79,7 +53,7 @@ const PairCopy = (() => {
   }
 
   function godSentence(name) {
-    return '傳統十神是「' + name + '」：' + (GOD_TEXT[name] || '');
+    return D.sentences.templates['copy-2'].text + name + '」：' + (GOD_TEXT[name] || '');
   }
 
   function monthLine(label, tone) {
@@ -87,78 +61,78 @@ const PairCopy = (() => {
   }
 
   function digestLine(label, tone) {
-    return '本月流月（' + label + '）會隨月份更換。這個月的分類是「' + tone + '」。' + (TONE_ADVICE[tone] || '') + '下個月起，這一段會改用新的月柱重算。';
+    return D.sentences.templates['copy-3'].text + label + D.sentences.templates['copy-4'].text + tone + '」。' + (TONE_ADVICE[tone] || '') + D.sentences.templates['copy-5'].text;
   }
 
   function elementLine(lowA, highA, complement) {
     const bits = [];
-    if (lowA.length) bits.push('你這邊' + lowA.join('、') + '偏少');
-    if (highA.length) bits.push(highA.join('、') + '相對偏旺');
-    if (complement.length) bits.push('對方在' + complement.join('、') + '上可以補你偏少的部分');
-    if (!bits.length) return '兩邊五行沒有特別一邊倒，日常按實際情況配合即可。';
-    return bits.join('，') + '。這是傳統分類的對照，不是身體或金錢上的判斷。';
+    if (lowA.length) bits.push(D.sentences.templates['copy-6'].text + lowA.join('、') + D.sentences.templates['copy-7'].text);
+    if (highA.length) bits.push(highA.join('、') + D.sentences.templates['copy-8'].text);
+    if (complement.length) bits.push(D.sentences.templates['copy-9'].text + complement.join('、') + D.sentences.templates['copy-10'].text);
+    if (!bits.length) return D.sentences.templates['copy-11'].text;
+    return bits.join('，') + D.sentences.templates['copy-12'].text;
   }
 
   function togetherLine(r1, r3, r4) {
     const bits = [];
     if (r1 === 'same' || r1 === 'a_sheng_b' || r1 === 'b_sheng_a') bits.push(R1_LABEL[r1]);
-    if (r3 === 'he') bits.push('日干相合');
-    if (r4 === 'liuhe' || r4 === 'sanhe') bits.push('年支' + R4_LABEL[r4]);
-    if (!bits.length) return '傳統表上沒有對到明顯的相合。這不代表不能相處，只是沒有被分到相合一類。';
-    return '合得上的地方：' + bits.join('、') + '。';
+    if (r3 === 'he') bits.push(D.sentences.templates['copy-13'].text);
+    if (r4 === 'liuhe' || r4 === 'sanhe') bits.push(D.sentences.templates['copy-14'].text + R4_LABEL[r4]);
+    if (!bits.length) return D.sentences.templates['copy-15'].text;
+    return D.sentences.templates['copy-16'].text + bits.join('、') + '。';
   }
 
   function talkLine(godA) {
-    return '溝通：你看對方時，' + godSentence(godA);
+    return D.sentences.templates['copy-17'].text + godSentence(godA);
   }
   function moneyLine(godA, godB) {
-    if (godA === '正財' || godA === '偏財' || godB === '正財' || godB === '偏財') {
-      return '生活資源：花費與分工會被注意到，適合先說好各自負責的部分。';
+    if (godA === D.sentences.templates['copy-18'].text || godA === D.sentences.templates['copy-19'].text || godB === D.sentences.templates['copy-20'].text || godB === D.sentences.templates['copy-21'].text) {
+      return D.sentences.templates['copy-22'].text;
     }
-    return '生活資源：這組十神沒有把花費標成主題，日常仍適合各自說清楚。';
+    return D.sentences.templates['copy-23'].text;
   }
   function homeLine(godA, godB) {
-    const family = ['正印', '偏印', '正官', '七殺'];
+    const family = [D.sentences.templates['copy-24'].text, D.sentences.templates['copy-25'].text, D.sentences.templates['copy-26'].text, D.sentences.templates['copy-27'].text];
     if (family.includes(godA) || family.includes(godB)) {
-      return '家庭與責任：照顧和分際會被注意到，大事適合一起決定，也留一點各自的空間。';
+      return D.sentences.templates['copy-28'].text;
     }
-    return '家庭與責任：沒有被標成主要主題，大事仍適合一起決定。';
+    return D.sentences.templates['copy-29'].text;
   }
 
   function rulesLine(lateZiLabel) {
-    return '八字日柱的晚子時目前採用「' + lateZiLabel + '」。年柱以立春換年，月柱以節氣換月。不同流派的分類不盡相同。本版整理八字關係，不含紫微跨盤。';
+    return D.sentences.templates['copy-30'].text + lateZiLabel + D.sentences.templates['copy-31'].text;
   }
 
   function allStrings() {
     const out = [disclaimer(), previewDisclaimer(), SAME_CHART, MISSING_TIME, LET_STEP];
     Object.keys(R1_LABEL).forEach(k => out.push(r1Line(k)));
-    Object.keys(R2_LABEL).forEach(k => out.push('日支關係：' + R2_LABEL[k] + '。'));
+    Object.keys(R2_LABEL).forEach(k => out.push(D.sentences.templates['copy-32'].text + R2_LABEL[k] + '。'));
     Object.keys(GOD_TEXT).forEach(k => out.push(godSentence(k)));
     Object.keys(FRICTION).forEach(k => out.push(FRICTION[k]));
     Object.keys(TONE_ADVICE).forEach(k => {
-      out.push(monthLine('2026年1月', k));
-      out.push(digestLine('2026年1月', k));
+      out.push(monthLine(D.sentences.templates['copy-33'].text, k));
+      out.push(digestLine(D.sentences.templates['copy-34'].text, k));
     });
     QUESTIONS.forEach(q => out.push(q));
-    out.push(elementLine(['火'], ['土'], ['火']));
+    out.push(elementLine([D.sentences.templates['copy-35'].text], [D.sentences.templates['copy-36'].text], [D.sentences.templates['copy-37'].text]));
     out.push(elementLine([], [], []));
     out.push(togetherLine('same', 'he', 'sanhe'));
     out.push(togetherLine('a_ke_b', 'none', 'none'));
-    out.push(talkLine('食神'));
-    out.push(moneyLine('正財', '比肩'));
-    out.push(moneyLine('比肩', '食神'));
-    out.push(homeLine('正印', '比肩'));
-    out.push(homeLine('比肩', '食神'));
-    out.push(rulesLine('23:00–23:59 的日柱算當天（預設，與目前排盤相同）'));
+    out.push(talkLine(D.sentences.templates['copy-38'].text));
+    out.push(moneyLine(D.sentences.templates['copy-39'].text, D.sentences.templates['copy-40'].text));
+    out.push(moneyLine(D.sentences.templates['copy-41'].text, D.sentences.templates['copy-42'].text));
+    out.push(homeLine(D.sentences.templates['copy-43'].text, D.sentences.templates['copy-44'].text));
+    out.push(homeLine(D.sentences.templates['copy-45'].text, D.sentences.templates['copy-46'].text));
+    out.push(rulesLine(D.sentences.templates['copy-47'].text));
     const rules = typeof PairRules !== 'undefined' ? PairRules : require('./pair-rules.js');
     rules.GRADE_RULES.forEach(r => out.push(r.reason));
-    return out;
+    return out.concat(allDataStrings(D.sentences));
   }
 
   return {
     R1_LABEL, R2_LABEL, R4_LABEL, GOD_TEXT, TONE_ADVICE, FRICTION, QUESTIONS,
     SAME_CHART, MISSING_TIME, LET_STEP,
-    disclaimer, previewDisclaimer, r1Line, friction, godSentence, monthLine, digestLine,
+    monthDetail, typed, disclaimer, previewDisclaimer, r1Line, friction, godSentence, monthLine, digestLine,
     elementLine, togetherLine, talkLine, moneyLine, homeLine, rulesLine, allStrings
   };
 })();

@@ -4,6 +4,16 @@
 const PairRender = (() => {
   'use strict';
 
+  function devMode() {
+    try { return (typeof location !== 'undefined' && new URLSearchParams(location.search).get('dev') === '1') || (typeof localStorage !== 'undefined' && localStorage.getItem('zwbz.dev') === '1'); }
+    catch (e) { return false; }
+  }
+  function reviewHeader() {
+    if (!devMode()) return '';
+    const d = typeof PairRulesData !== 'undefined' ? PairRulesData : require('./pair-rules-data.js');
+    return '<p data-rule-review>' + esc(d.meta.rulesVersion) + ' · ' + esc(d.meta.reviewStatus) + '</p>';
+  }
+  function reviewBadge() { return devMode() ? ' <small class="pair-review">未審</small>' : ''; }
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
@@ -12,7 +22,7 @@ const PairRender = (() => {
     const p = result.preview;
     return (
       '<article class="card" data-pair-preview>' +
-        '<p class="hint">免費預覽</p>' +
+        '<p class="hint">免費預覽 · ' + esc(result.relationLabel || '未指定') + '</p>' +
         '<p class="pair-grade">' + esc(p.level) + '</p>' +
         '<p>' + esc(p.reason) + '</p>' +
         '<p>' + esc(p.wuxingLine) + '</p>' +
@@ -26,31 +36,42 @@ const PairRender = (() => {
     );
   }
 
+  function config() { return typeof IapConfig !== 'undefined' ? IapConfig : require('./iap-config.js'); }
+  function can(access, feature) {
+    return !!(access && access.plus && (feature !== 'aiQa' || !access.aiQaRevoked) && (config().planFeatures[feature] || []).some(plan => access[plan]));
+  }
+  function paragraphs(text) {
+    const limit=(typeof PairSections !== 'undefined' ? PairSections : require('./pair-sections.js')).LIMITS.paragraphChars;
+    return String(text || '').split('\n\n').flatMap(p => {
+      const chars=Array.from(p), rows=[];
+      for(let i=0;i<chars.length;i+=limit) rows.push(chars.slice(i,i+limit).join(''));
+      return rows;
+    }).map(p => '<p>' + esc(p) + '</p>').join('');
+  }
+  function monthDetail(m) {
+    return '<p>' + esc(m.rhythm) + '</p><h4>適合一起做</h4><ul>' + (m.goodFor || []).map(t => '<li>' + esc(t) + '</li>').join('') + '</ul><h4>本月留意</h4><ul>' + (m.watchOuts || []).map(t => '<li>' + esc(t) + '</li>').join('') + '</ul><p>' + esc(m.opener) + '</p>';
+  }
   function renderReportHTML(result, access) {
-    if (!access || !access.plus) return '';
-    const modules = (result.report || []).map(mod =>
-      '<section class="pair-module"><h3>' + esc(mod.title) + '</h3><p>' + esc(mod.body) + '</p></section>'
-    ).join('');
-    const months = (result.months || []).map(m => '<li>' + esc(m.text) + '</li>').join('');
-    const digest = access.monthly && result.digest
-      ? '<section data-pair-digest><h3>本月流月運勢</h3><p>' + esc(result.digest.text) + '</p></section>'
-      : '';
-    const reportDisclaimer = (typeof IapConfig !== 'undefined')
-      ? IapConfig.copy.reportDisclaimer
-      : require('./iap-config.js').copy.reportDisclaimer;
-    return (
-      '<article data-pair-report>' +
-        '<p class="notice">' + esc(reportDisclaimer) + '</p>' +
-        modules +
-        '<section data-pair-months><h3>未來 12 個月</h3><ul>' + months + '</ul></section>' +
-        digest +
-        '<p class="hint">' + esc(reportDisclaimer) + '</p>' +
-      '</article>'
-    );
+    if (!can(access,'report')) return '';
+    const disclaimer=config().copy.reportDisclaimer;
+    const modules=(result.report || []).map(mod => '<details class="pair-module" data-report-section="' + esc(mod.id) + '" open><summary>' + esc(mod.title) + reviewBadge() + '</summary>' + paragraphs((mod.id === 'questions' && mod.bullets ? mod.bullets.join('\n\n') : mod.body).split(disclaimer).join('')) + '</details>').join('');
+    const months=can(access,'monthsSummary') ? '<section data-pair-months><h3>未來 12 個月</h3>' + (result.months || []).map(m => {
+      const summary=esc(m.label)+' · '+esc(m.startsOn)+' · '+esc(m.tone);
+      return can(access,'monthsDetail') ? '<details data-month-detail><summary>'+summary+'</summary><p>'+esc(m.text)+'</p>'+monthDetail(m)+'</details>' : '<p>'+summary+'<br>'+esc(m.text)+'</p>';
+    }).join('') + '</section>' : '';
+    const current=result.months && result.months[0];
+    const badge=can(access,'newMonthBadge') && result.newMonth ? '<span class="pair-month-badge" data-month-badge>本月流月已更新</span>' : '';
+    const card=can(access,'monthCard') && current ? '<details data-pair-digest data-month-card><summary>本月雙人流月卡 '+badge+'</summary><p class="hint">本月流月運勢 · 每月月柱更換後，這裡會更新</p><p>'+esc(current.label)+' · '+esc(current.startsOn)+' · '+esc(current.monthPillar)+'</p>'+monthDetail(current)+'</details>' : (access.lifetime && config().showMonthUpsellForLifetime ? '<button type="button" data-action="month-lock">查看月訂流月內容</button>' : '');
+    return '<article data-pair-report><p class="notice">'+esc(disclaimer)+'</p>'+modules+card+months+'<p class="hint">'+esc(disclaimer)+'</p></article>';
   }
 
+  function renderFunnelHTML(counts) {
+    if (!devMode()) return '';
+    const E = typeof PairEvents !== 'undefined' ? PairEvents : require('./pair-events.js');
+    return '<table class="pair-funnel" data-local-funnel><caption>本機事件計數</caption><tbody>' + E.FUNNEL.map(name => '<tr><th>' + esc(name) + '</th><td>' + esc(Number(counts && counts[name]) || 0) + '</td></tr>').join('') + '</tbody></table>';
+  }
   function renderResultHTML(result, access) {
-    return renderPreviewHTML(result) + renderReportHTML(result, access);
+    return reviewHeader() + renderPreviewHTML(result) + (can(access,'report') ? renderReportHTML(result, access) : '<section data-pair-lock><h3>完整報告</h3><p>解鎖後可以查看雙人相處章節。</p><button type="button" data-action="report-lock">查看合盤 Plus</button></section>');
   }
 
   function priceLine(model, priceString) {
@@ -80,7 +101,7 @@ const PairRender = (() => {
         '<ul>' + monthlyItems + '</ul>' +
         '<p>' + esc(model.copy.autoRenew) + '</p>' +
         '<p>' + esc(model.copy.cancel) + '</p>' +
-        '<p><a href="' + esc(model.links.manageSubscriptions) + '" target="_blank" rel="noopener">Apple 訂閱管理頁</a></p>' +
+        (model.isApple ? '<p><a href="' + esc(model.links.manageSubscriptions) + '" target="_blank" rel="noopener">Apple 訂閱管理頁</a></p>' : '') +
         '<h3>' + esc(model.lifetime.title) + '</h3>' +
         '<p>週期：' + esc(model.lifetime.periodLabel) + '</p>' +
         '<p data-pair-price="lifetime">' + esc(priceLine(model, model.lifetime.priceString)) + '</p>' +
@@ -90,7 +111,7 @@ const PairRender = (() => {
         '<p class="hint">' + esc(model.copy.reportDisclaimer) + '</p>' +
         '<p class="hint">' + esc(model.copy.previewDisclaimer) + '</p>' +
         '<p><a href="' + esc(model.links.terms) + '">使用條款</a> · <a href="' + esc(model.links.privacy) + '">隱私權政策</a></p>' +
-        '<p class="hint">問題與退款協助：<a href="mailto:' + esc(model.supportEmail) + '">' + esc(model.supportEmail) + '</a>。退款由 Apple 處理。</p>' +
+        '<p class="hint">問題與退款協助：<a href="mailto:' + esc(model.supportEmail) + '">' + esc(model.supportEmail) + '</a>。' + (model.isApple ? '退款由 Apple 處理。' : '') + '</p>' +
         buyBlock +
         '<div class="pair-actions">' +
           '<button type="button" class="btn-ghost" data-action="restore"' + restoreDisabled + '>還原購買</button>' +
@@ -113,7 +134,7 @@ const PairRender = (() => {
     return banner + body;
   }
 
-  return { esc, renderPreviewHTML, renderReportHTML, renderResultHTML, renderPaywallHTML, composeScreen };
+  return { renderFunnelHTML, can, devMode, esc, renderPreviewHTML, renderReportHTML, renderResultHTML, renderPaywallHTML, composeScreen };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = PairRender;

@@ -42,7 +42,7 @@ test('雲端同步組裝的內容沒有合盤鍵，合盤模組不發 fetch', ()
   const payload = sync.slice(sync.indexOf('function payload'), sync.indexOf('async function connect'));
   assert.equal(payload.includes('zwbz.pairs'), false);
   assert.equal(payload.includes('pairs'), false);
-  const files = ['pair.js', 'pair-ui.js', 'pair-store.js', 'pair-render.js', 'pair-export.js', 'pair-events.js'];
+  const files = fs.readdirSync(path.join(__dirname,'../js')).filter(name => /^pair(?:-.*)?\.js$/.test(name));
   files.forEach(name => {
     const src = fs.readFileSync(path.join(__dirname, '../js', name), 'utf8');
     assert.equal(src.includes('fetch('), false, name);
@@ -65,4 +65,21 @@ test('事件只留白名單屬性', () => {
   assert.equal(raw.includes('1990-07-11'), false);
   assert.equal(raw.includes('不能出現'), false);
   assert.equal(events.track('not_a_real_event', { birthDate: '1990-01-01' }), null);
+});
+
+test('問答只由 ai-qa 單一模組傳輸，只用既有 Worker；原有流運與同步保留原邊界', () => {
+  const dir=path.join(__dirname,'../js');
+  const transports=fs.readdirSync(dir).filter(n=>n.endsWith('.js') && /\bfetch\b/.test(fs.readFileSync(path.join(dir,n),'utf8')));
+  assert.deepEqual(transports.sort(),['ai-qa.js','ai.js','sync.js']);
+  const qa=fs.readFileSync(path.join(dir,'ai-qa.js'),'utf8');
+  assert.deepEqual([...qa.matchAll(/https:\/\/[^'"\s]+/g)].map(m=>m[0]),['https://ziwei-bazi-ai-relay.kurtchiang.workers.dev/qa']);
+  assert.match(qa,/\(transport \|\| fetch\)\(ENDPOINT,/);
+  const index=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+  assert.equal(index.includes('js/chat.js'),false);
+  assert.equal(index.includes('id="chat-input"'),false);
+  const sync=fs.readFileSync(path.join(dir,'sync.js'),'utf8');
+  assert.equal(sync.includes('aiQa'),false);
+  const store=fs.readFileSync(path.join(dir,'store.js'),'utf8');
+  const exported=store.slice(store.indexOf('function exportJSON'),store.indexOf('function importJSON'));
+  assert.equal(exported.includes('aiQa'),false);
 });

@@ -25,6 +25,7 @@ const Pair = (() => {
     申: ['庚', '壬', '戊'], 酉: ['辛'], 戌: ['戊', '辛', '丁'], 亥: ['壬', '甲']
   };
 
+  const REPORT_ORDER = ['combo','together','strengths','stuck','communication','aspects','elements','elements-bidirectional','gods','day-palace','cross-pillars','nayin','questions','timing','rules'];
   function pad(n) { return String(n).padStart(2, '0'); }
   function fmt(date) {
     return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate());
@@ -109,32 +110,26 @@ const Pair = (() => {
     return true;
   }
 
-  function monthLabel(date) {
-    return date.getFullYear() + '年' + (date.getMonth() + 1) + '月';
+  function solarOf(date) {
+    return Solar.fromYmdHms(date.getFullYear(),date.getMonth()+1,date.getDate(),date.getHours(),date.getMinutes(),date.getSeconds());
   }
-
-  function monthGanzhi(date) {
-    const lunar = Solar.fromYmd(date.getFullYear(), date.getMonth() + 1, 15).getLunar();
-    return lunar.getMonthInGanZhiExact();
-  }
-
-  function addMonths(date, n) {
-    return new Date(date.getFullYear(), date.getMonth() + n, 15);
-  }
-
-  function buildMonths(dayA, dayB, now) {
-    const C = copy();
-    const R = rules();
-    const Eng = engine();
-    const start = now || new Date();
+  function buildMonths(dayA, dayB, now, branchA, branchB) {
+    const C = copy(), R = rules(), Eng = engine();
+    let lunar = solarOf(now || new Date()).getLunar();
+    let start = lunar.getPrevJie().getSolar();
     const list = [];
-    for (let i = 0; i < 12; i++) {
-      const date = addMonths(start, i);
-      const gz = monthGanzhi(date);
-      const gan = gz.charAt(0);
-      const tone = R.monthTone(Eng.shiShen(dayA, gan), Eng.shiShen(dayB, gan));
-      const label = monthLabel(date);
-      list.push({ label, tone, text: C.monthLine(label, tone) });
+    for (let i=0;i<12;i++) {
+      // Midpoint inside the Jie interval avoids comparing only calendar dates.
+      const gz = (i === 0 ? lunar : start.next(1).getLunar()).getMonthInGanZhiExact();
+      const godA=Eng.shiShen(dayA,gz[0]), godB=Eng.shiShen(dayB,gz[0]);
+      const relA=R.branchRelation(gz[1],branchA), relB=R.branchRelation(gz[1],branchB);
+      const tone=R.monthTone(godA,godB,relA,relB), detail=C.monthDetail(tone);
+      const key=start.getYear()+'-'+pad(start.getMonth());
+      const label=start.getYear()+'年'+start.getMonth()+'月';
+      list.push({key,label,startsOn:start.getMonth()+'/'+start.getDay()+' 起',monthPillar:gz,tone,
+        text:C.monthLine(label,tone),rhythm:detail.rhythm,goodFor:[detail.goodFor],
+        watchOuts:R.monthWatch(godA,godB,relA,relB),opener:detail.opener});
+      start=start.next(1).getLunar().getNextJie().getSolar();
     }
     return list;
   }
@@ -149,6 +144,8 @@ const Pair = (() => {
 
     const C = copy();
     const R = rules();
+    const requestedType = options && options.relationType;
+    const relationType = cfg().pair.relationTypes.some(t => t.id === requestedType) ? requestedType : 'general';
     const chartA = natal(personA, lateZiMode);
     const chartB = natal(personB, lateZiMode);
     const dayA = pillar(chartA, '日柱');
@@ -179,30 +176,37 @@ const Pair = (() => {
       reason: grade.reason,
       wuxingLine: C.r1Line(r1),
       dayBranchLine: '日支關係：' + C.R2_LABEL[r2] + '。',
-      friction: C.friction(r2, godA),
+      friction: C.typed(relationType, 'friction', C.friction(r2, godA)),
       missingTimeNote: missing ? C.MISSING_TIME : '',
       sameChartNote: twin ? C.SAME_CHART : '',
       disclaimer: C.previewDisclaimer()
     };
 
     const report = [
-      { id: 'combo', title: '你們的組合', body: C.r1Line(r1) + (twin ? C.SAME_CHART : '') },
-      { id: 'together', title: '合在哪', body: C.togetherLine(r1, r3, r4) },
-      { id: 'stuck', title: '容易卡在哪', body: '日支關係：' + C.R2_LABEL[r2] + '。' + C.godSentence(godA) + C.godSentence(godB) + C.LET_STEP },
-      { id: 'aspects', title: '溝通、生活資源、家庭', body: C.talkLine(godA) + C.moneyLine(godA, godB) + C.homeLine(godA, godB) },
+      { id: 'combo', title: '你們的組合', body: C.r1Line(r1) },
+      { id: 'together', title: '合在哪', body: C.typed(relationType, 'strength', C.togetherLine(r1, r3, r4)) },
+      { id: 'stuck', title: '容易卡在哪', body: C.typed(relationType, 'friction', '日支關係：' + C.R2_LABEL[r2] + '。' + C.godSentence(godA) + C.godSentence(godB) + C.LET_STEP) },
+      { id: 'aspects', title: '溝通、生活資源、家庭', body: C.talkLine(godA) + C.moneyLine(godA, godB) + C.typed(relationType, 'home', C.homeLine(godA, godB)) },
       { id: 'elements', title: '五行互補', body: (missing ? C.MISSING_TIME + '。' : '') + C.elementLine(exA.low, exA.high, fill) },
       { id: 'nayin', title: '年柱納音', body: '年柱納音的傳統分類：' + r7Label + '。' },
-      { id: 'questions', title: '聊聊看', body: C.QUESTIONS.join('') },
+      { id: 'questions', title: '聊聊看', body: C.typed(relationType, 'questions', C.QUESTIONS).join('') },
       { id: 'rules', title: '規則說明與免責', body: C.rulesLine(lateZiLabel) + C.disclaimer() }
     ];
 
-    const months = buildMonths(dayA.gan, dayB.gan, now);
+    const months = buildMonths(dayA.gan, dayB.gan, now, dayA.zhi, dayB.zhi);
+    const Sections = typeof PairSections !== 'undefined' ? PairSections : require('./pair-sections.js');
+    report.push(...Sections.build({chartA,chartB,dayA,dayB,godA,godB,r1,r2,r3,r4,missing,relationType,months,totA,totB}));
+    const questions = report.find(s => s.id === 'questions');
+    questions.bullets = C.typed(relationType,'questions',C.QUESTIONS).slice(0,2).concat(months[0].opener);
+    report.sort((a,b) => REPORT_ORDER.indexOf(a.id)-REPORT_ORDER.indexOf(b.id));
     const digest = months[0]
       ? { label: months[0].label, tone: months[0].tone, text: C.digestLine(months[0].label, months[0].tone) }
       : null;
 
     return {
       ok: true,
+      relationType,
+      relationLabel: cfg().pair.relationTypes.find(t => t.id === relationType).label,
       lateZiMode,
       lateZiLabel,
       missingTime: missing,
@@ -223,7 +227,7 @@ const Pair = (() => {
     };
   }
 
-  return { validateBirth, analyze, natal };
+  return { REPORT_ORDER, validateBirth, analyze, natal, buildMonths };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = Pair;
