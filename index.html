@@ -12,7 +12,10 @@
 <header class="app-header">
   <div class="header-inner">
     <h1>紫微八字 <span class="sub">個人趨勢資料庫</span></h1>
-    <div id="profile-chip" class="profile-chip"></div>
+    <div class="header-actions">
+      <button type="button" id="btn-theme-toggle" class="btn-theme" aria-label="切換深淺色主題" title="切換深色／淺色模式">🌙</button>
+      <div id="profile-chip" class="profile-chip"></div>
+    </div>
   </div>
   <nav class="tabs" id="tabs">
     <button class="tab active" data-tab="today">今日流運</button>
@@ -88,9 +91,33 @@
     請先到「設定」輸入出生資料。
   </div>
   <div id="ziwei-board-wrap">
-    <h2>紫微斗數本命盤 <span class="hint">（標記：本日的流年／流月／流日命宮與四化）</span></h2>
-    <div id="ziwei-board" class="ziwei-board"></div>
+    <div class="board-toolbar" id="ziwei-toolbar">
+      <div class="board-toolbar-group" role="group" aria-label="四化顯示切換">
+        <button type="button" class="pill-toggle on" id="toggle-natal-mutagen" aria-pressed="true">生年四化</button>
+        <button type="button" class="pill-toggle on" id="toggle-flow-mutagen" aria-pressed="true">流運四化</button>
+      </div>
+      <div class="board-toolbar-group mutagen-filters" role="group" aria-label="四化篩選">
+        <button type="button" class="pill-filter" data-mutagen-filter="祿">祿</button>
+        <button type="button" class="pill-filter" data-mutagen-filter="權">權</button>
+        <button type="button" class="pill-filter" data-mutagen-filter="科">科</button>
+        <button type="button" class="pill-filter" data-mutagen-filter="忌">忌</button>
+      </div>
+      <div class="board-toolbar-group">
+        <button type="button" class="pill-action" id="btn-export-chart" title="匯出本命盤文字摘要">匯出摘要</button>
+      </div>
+    </div>
+    <div id="ziwei-board" class="ziwei-board" aria-label="紫微斗數十二宮本命盤"></div>
   </div>
+  <div class="card" id="ziwei-timeline-card" hidden>
+    <div class="timeline-head">
+      <h2>流年／流月時間軸</h2>
+      <button type="button" class="btn-mini" id="btn-timeline-reset">回到今日</button>
+    </div>
+    <div class="timeline-strip" id="timeline-years" role="tablist" aria-label="流年選擇"></div>
+    <div class="timeline-strip" id="timeline-months" role="tablist" aria-label="流月選擇"></div>
+    <p class="hint" id="timeline-summary"></p>
+  </div>
+  <div class="card" id="confidence-card" hidden></div>
   <div class="card" id="bazi-card">
     <h2>八字命盤</h2>
     <div id="bazi-table"></div>
@@ -98,6 +125,19 @@
     <div id="wuxing-dist"></div>
   </div>
 </section>
+
+<!-- 宮位白話詳解底抽屜（點宮位開啟，不放大命盤） -->
+<div id="palace-sheet-backdrop" class="sheet-backdrop" hidden></div>
+<aside id="palace-detail-sheet" class="palace-sheet" role="dialog" aria-modal="true" aria-labelledby="palace-sheet-title" hidden>
+  <div class="sheet-header">
+    <div>
+      <h2 id="palace-sheet-title"></h2>
+      <p id="palace-sheet-sub" class="hint"></p>
+    </div>
+    <button type="button" id="palace-sheet-close" class="sheet-close" aria-label="關閉宮位詳解">✕</button>
+  </div>
+  <div id="palace-sheet-body" class="sheet-body"></div>
+</aside>
 
 <!-- ===== 記錄 ===== -->
 <section id="tab-records" class="tab-panel">
@@ -159,6 +199,14 @@
         <span class="field-label">出生時間</span>
         <input type="time" id="p-time" required>
         <span class="hint">（當地時間，影響時柱與紫微命宮）</span>
+      </div>
+      <div class="field-row">
+        <span class="field-label">時間可信度</span>
+        <select id="p-confidence">
+          <option value="exact">確定（出生證明／醫院紀錄）</option>
+          <option value="approx">大概（家人記憶，前後約 1–2 小時）</option>
+          <option value="unknown">不確定／尚未確認時辰</option>
+        </select>
       </div>
       <div class="field-row">
         <span class="field-label">性別</span>
@@ -334,6 +382,7 @@ Promise.all([
   loadScript(['vendor/iztro.min.js', 'https://cdn.jsdelivr.net/npm/iztro@2.5.8/dist/iztro.min.js', 'https://unpkg.com/iztro@2.5.8/dist/iztro.min.js'])
 ])
   .then(() => loadScript(['js/engine.js']))
+  .then(() => loadScript(['js/ziwei-advanced.js']))
   .then(() => loadScript(['js/store.js']))
   .then(() => loadScript(['js/sync.js']))
   .then(() => loadScript(['js/ai.js']))

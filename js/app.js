@@ -36,6 +36,46 @@
 
   let currentDate = todayStr();
   let analyzer = null, analyzerSig = '';
+  const chartState = {
+    showNatalMutagen: true,
+    showFlowMutagen: true,
+    mutagenFilter: null,
+    selectedPalaceIdx: null,
+    timelineYear: null,
+    timelineMonth: null,
+    lastAstrolabe: null,
+    lastHoroscope: null,
+    lastFlowTags: null,
+    lastLayerBadge: null
+  };
+
+  /* ================= 深淺色主題 ================= */
+  const THEME_KEY = 'zwbz.theme';
+  function initTheme() {
+    let saved = '';
+    try { saved = localStorage.getItem(THEME_KEY) || ''; } catch (e) { /* ignore */ }
+    const prefersDark = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    applyTheme(saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light'), false);
+  }
+  function applyTheme(mode, persist) {
+    document.documentElement.dataset.theme = mode;
+    const btn = $('#btn-theme-toggle');
+    if (btn) {
+      btn.textContent = mode === 'dark' ? '☀️' : '🌙';
+      btn.setAttribute('aria-label', mode === 'dark' ? '切換為淺色模式' : '切換為深色模式');
+    }
+    if (persist) {
+      try { localStorage.setItem(THEME_KEY, mode); } catch (e) { /* ignore */ }
+    }
+  }
+  const themeBtn = $('#btn-theme-toggle');
+  if (themeBtn) {
+    themeBtn.addEventListener('click', () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(next, true);
+    });
+  }
+  initTheme();
 
   function todayStr() { return fmtDate(new Date()); }
   function fmtDate(d) {
@@ -114,8 +154,49 @@
         <td>${mutagenBadges(l.mutagen)}</td>
       </tr>`;
 
+    const dualHtml = (typeof ZiweiAdvanced !== 'undefined') ? (() => {
+      const cmp = ZiweiAdvanced.dualSystemCompare(b.day, z.daily);
+      const badgeText = cmp.mode === 'aligned' ? '同向觀察' : '雙軌互補';
+      return `
+      <div class="card card-wide dual-card" data-dual-card>
+        <h2>${esc(cmp.title)}<span class="dual-badge ${cmp.mode}">${badgeText}</span></h2>
+        <p>${esc(cmp.baziSummary)}</p>
+        <p>${esc(cmp.ziweiSummary)}</p>
+        <p>${esc(cmp.synthesis)}</p>
+        <p class="hint">${esc(cmp.prompt)}（僅供自我觀察，非專業建議）</p>
+      </div>`;
+    })() : '';
+
+    const backtestHtml = (typeof ZiweiAdvanced !== 'undefined') ? (() => {
+      const keysOf = getAnalyzer(profile);
+      const todayKeys = keysOf(currentDate);
+      const bt = ZiweiAdvanced.dualSystemBacktest(Store.getRecords(), keysOf, currentDate, todayKeys);
+      const renderGroup = (label, g) => {
+        if (!g.count) return `<p class="hint">${label}：尚無過往本機記錄。</p>`;
+        const stats = [
+          `共 ${g.count} 天`,
+          g.avgMood != null ? `平均心情 ${g.avgMood}` : '',
+          g.avgEnergy != null ? `平均精力 ${g.avgEnergy}` : '',
+          g.topTags.length ? `常見標籤：${g.topTags.join('、')}` : ''
+        ].filter(Boolean).join(' · ');
+        const rows = g.recent.map(r => `<li><b>${esc(r.date)}</b>${r.mood != null ? ` 心情 ${r.mood}` : ''}${r.energy != null ? ` 精力 ${r.energy}` : ''}${r.note ? ` — ${esc(r.note.slice(0, 60))}` : ''}</li>`).join('');
+        return `<p><b>${label}</b>：${esc(stats)}</p>${rows ? `<ul class="backtest-list">${rows}</ul>` : ''}`;
+      };
+      return `
+      <div class="card card-wide backtest-card" data-backtest-card>
+        <h2>雙系統流日回測日記 <span class="hint">僅存本機 · 依你的過往記錄回顧</span></h2>
+        ${bt.totalPastRecords === 0
+          ? '<p class="hint">在下方記錄今日心情與筆記後，未來遇到相同八字十神或紫微流日命宮的日子，這裡會自動整理你過往的同類日回顧。</p>'
+          : renderGroup(`同八字十神（${todayKeys.shiShen}）`, bt.sameShiShen)
+            + renderGroup(`同紫微流日命宮（${todayKeys.ziweiPalace}宮）`, bt.samePalace)
+            + (bt.bothMatch.count ? renderGroup('雙系統同時相符', bt.bothMatch) : '')
+        }
+      </div>`;
+    })() : '';
+
     box.innerHTML = `
       ${aiCard}
+      ${dualHtml}
       <div class="card">
         <h2>八字流運 <span class="hint">${esc(b.lunarDate)}${b.jieQi ? ' · 節氣：' + esc(b.jieQi) : ''}</span></h2>
         <table class="info-table">
@@ -141,7 +222,8 @@
           </tbody>
         </table>
         <p class="hint">「命宮落點」指該層流運命宮落在本命盤的哪一宮；四化為該層天干引動的祿權科忌。</p>
-      </div>`;
+      </div>
+      ${backtestHtml}`;
 
     if (aiConfigured && !cachedReading) {
       const requestedDate = currentDate;
@@ -233,50 +315,117 @@
   });
 
   /* ================= 本命盤 ================= */
+  const BRANCH_ANCHOR = {
+    '巳': [0, 0], '午': [33, 0], '未': [67, 0], '申': [100, 0],
+    '辰': [0, 33], '酉': [100, 33],
+    '卯': [0, 67], '戌': [100, 67],
+    '寅': [0, 100], '丑': [33, 100], '子': [67, 100], '亥': [100, 100]
+  };
+
+  function targetHoroscopeDate() {
+    if (chartState.timelineYear && chartState.timelineMonth) {
+      return new Date(chartState.timelineYear, chartState.timelineMonth - 1, 15, 12, 0, 0);
+    }
+    return new Date();
+  }
+
   function renderChartTab() {
     const profile = Store.getProfile();
     $('#chart-need-profile').hidden = !!profile;
     $('#ziwei-board-wrap').style.display = profile ? '' : 'none';
+    $('#ziwei-timeline-card').hidden = !profile;
     $('#bazi-card').style.display = profile ? '' : 'none';
-    if (!profile) return;
+    if (!profile) {
+      $('#confidence-card').hidden = true;
+      closePalaceSheet();
+      return;
+    }
     renderZiweiBoard(profile);
+    renderTimeline(profile);
+    renderConfidenceCard(profile);
     renderBaziCard(profile);
   }
 
   function renderZiweiBoard(profile) {
     const a = Engine.ziweiNatal(profile);
-    const h = a.horoscope(new Date());
+    const refDate = targetHoroscopeDate();
+    const isCustomTimeline = !!(chartState.timelineYear && chartState.timelineMonth);
+    const h = a.horoscope(refDate);
+
     // 星曜 → 流運四化標籤（年祿/月忌…）
     const flowTags = {};
-    [['年', h.yearly], ['月', h.monthly], ['日', h.daily]].forEach(([pre, layer]) => {
+    const flowLayers = isCustomTimeline
+      ? [['年', h.yearly], ['月', h.monthly]]
+      : [['年', h.yearly], ['月', h.monthly], ['日', h.daily]];
+    flowLayers.forEach(([pre, layer]) => {
       (layer.mutagen || []).forEach((star, i) => {
-        (flowTags[star] = flowTags[star] || []).push({ text: pre + MUTAGEN_LABELS[i], cls: MUTAGEN_CLASS[i] });
+        (flowTags[star] = flowTags[star] || []).push({ text: pre + MUTAGEN_LABELS[i], mut: MUTAGEN_LABELS[i], cls: MUTAGEN_CLASS[i] });
       });
     });
     const layerBadge = {};
-    [['流年', h.yearly.index], ['流月', h.monthly.index], ['流日', h.daily.index]].forEach(([t, idx]) => {
+    const badgeLayers = isCustomTimeline
+      ? [['年', h.yearly.index], ['月', h.monthly.index]]
+      : [['年', h.yearly.index], ['月', h.monthly.index], ['日', h.daily.index]];
+    badgeLayers.forEach(([t, idx]) => {
       (layerBadge[idx] = layerBadge[idx] || []).push(t);
     });
 
+    chartState.lastAstrolabe = a;
+    chartState.lastHoroscope = h;
+    chartState.lastFlowTags = flowTags;
+    chartState.lastLayerBadge = layerBadge;
+
+    const sf = (chartState.selectedPalaceIdx != null && typeof ZiweiAdvanced !== 'undefined')
+      ? ZiweiAdvanced.sanFangSiZheng(chartState.selectedPalaceIdx)
+      : null;
+
+    const starMatchesFilter = (s) => {
+      if (!chartState.mutagenFilter) return false;
+      if (chartState.showNatalMutagen && s.mutagen === chartState.mutagenFilter) return true;
+      if (chartState.showFlowMutagen && (flowTags[s.name] || []).some(t => t.mut === chartState.mutagenFilter)) return true;
+      return false;
+    };
+
     const starHtml = (s, major) => {
       const bright = s.brightness ? `<i class="bright">${s.brightness}</i>` : '';
-      const natalMut = s.mutagen ? `<span class="mutagen mutagen-${MUTAGEN_CLASS[MUTAGEN_LABELS.indexOf(s.mutagen)]}">${s.mutagen}</span>` : '';
-      const flows = (flowTags[s.name] || []).map(t => `<span class="flow-tag flow-${t.cls}">${t.text}</span>`).join('');
-      return `<span class="star ${major ? 'star-major' : 'star-minor'}">${s.name}${bright}${natalMut}${flows}</span>`;
+      const natalMut = (chartState.showNatalMutagen && s.mutagen)
+        ? `<span class="mutagen mutagen-${MUTAGEN_CLASS[MUTAGEN_LABELS.indexOf(s.mutagen)]}">${s.mutagen}</span>`
+        : '';
+      const flows = chartState.showFlowMutagen
+        ? (flowTags[s.name] || []).map(t => `<span class="flow-tag flow-${t.cls}">${t.text}</span>`).join('')
+        : '';
+      const hitCls = starMatchesFilter(s) ? ' is-mutagen-hit' : '';
+      return `<span class="star ${major ? 'star-major' : 'star-minor'}${hitCls}">${s.name}${bright}${natalMut}${flows}</span>`;
     };
 
     const board = $('#ziwei-board');
     board.innerHTML = '';
     a.palaces.forEach((p, idx) => {
-      const cell = document.createElement('div');
-      cell.className = 'palace branch-' + p.earthlyBranch;
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.dataset.palaceIdx = String(idx);
+      const classes = ['palace', 'branch-' + p.earthlyBranch];
+      if (sf) {
+        if (idx === sf.self) classes.push('is-selected');
+        else if (idx === sf.opposite) classes.push('is-opposite');
+        else if (sf.trine.includes(idx)) classes.push('is-trine');
+      }
+      const allStars = [...p.majorStars, ...p.minorStars];
+      if (chartState.mutagenFilter && allStars.some(starMatchesFilter)) {
+        classes.push('is-mutagen-hit');
+      }
+      cell.className = classes.join(' ');
+      cell.setAttribute('aria-label', `${p.name}宮 ${p.heavenlyStem}${p.earthlyBranch}，點此查看白話詳解與三方四正`);
+
       const badges = (layerBadge[idx] || []).map(t => `<span class="layer-badge">${t}</span>`).join('');
+      const shownMinor = p.minorStars.slice(0, 3);
+      const hiddenCount = Math.max(0, p.minorStars.length - shownMinor.length) + p.adjectiveStars.length;
       cell.innerHTML = `
         <div class="palace-stars">
           ${p.majorStars.map(s => starHtml(s, true)).join('')}
-          ${p.minorStars.map(s => starHtml(s, false)).join('')}
+          ${shownMinor.map(s => starHtml(s, false)).join('')}
+          ${hiddenCount > 0 ? `<span class="star-more">+${hiddenCount}</span>` : ''}
         </div>
-        <div class="palace-adj">${p.adjectiveStars.map(s => s.name).join(' ')}</div>
         <div class="palace-foot">
           <span class="palace-name">${p.name}${p.isBodyPalace ? '<b class="body-tag">身</b>' : ''}${badges}</span>
           <span class="palace-meta">${p.decadal && p.decadal.range ? p.decadal.range.join('–') : ''}</span>
@@ -288,15 +437,244 @@
     const natalBazi = Engine.baziNatal(profile);
     const center = document.createElement('div');
     center.className = 'palace palace-center';
+
+    let svgHtml = '';
+    if (sf) {
+      const pt = idx => BRANCH_ANCHOR[a.palaces[idx].earthlyBranch] || [50, 50];
+      const [sx, sy] = pt(sf.self);
+      const [ox, oy] = pt(sf.opposite);
+      const [t1x, t1y] = pt(sf.trine[0]);
+      const [t2x, t2y] = pt(sf.trine[1]);
+      svgHtml = `
+        <svg class="sanfang-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <line x1="${sx}" y1="${sy}" x2="${ox}" y2="${oy}" stroke="var(--sanfang-opp-border)" stroke-width="1.4" stroke-dasharray="3 2" />
+          <line x1="${sx}" y1="${sy}" x2="${t1x}" y2="${t1y}" stroke="var(--accent)" stroke-width="1.4" />
+          <line x1="${sx}" y1="${sy}" x2="${t2x}" y2="${t2y}" stroke="var(--accent)" stroke-width="1.4" />
+          <line x1="${t1x}" y1="${t1y}" x2="${t2x}" y2="${t2y}" stroke="var(--accent)" stroke-width="1" stroke-dasharray="2 2" />
+        </svg>`;
+    }
+
+    const periodLine = isCustomTimeline
+      ? `時間軸 ${chartState.timelineYear}年${chartState.timelineMonth}月｜年${h.yearly.heavenlyStem}${h.yearly.earthlyBranch}·月${h.monthly.heavenlyStem}${h.monthly.earthlyBranch}`
+      : `今日 ${todayStr()}｜年${h.yearly.heavenlyStem}${h.yearly.earthlyBranch}·月${h.monthly.heavenlyStem}${h.monthly.earthlyBranch}·日${h.daily.heavenlyStem}${h.daily.earthlyBranch}`;
+    const confSpec = (typeof ZiweiAdvanced !== 'undefined') ? ZiweiAdvanced.getConfidenceSpec(profile.birthTimeConfidence) : null;
+    const confTag = confSpec && confSpec.id !== 'exact' ? ` · ${confSpec.short}` : '';
+
     center.innerHTML = `
-      <h3>${esc(profile.name || '我')}（${profile.gender}）</h3>
-      <p>國曆 ${profile.birthDate} ${profile.birthTime}</p>
-      <p>${esc(natalBazi.lunarDate)} ${natalBazi.shiChen}</p>
-      <p>四柱：${natalBazi.pillars.map(p => p.gan + p.zhi).join('　')}</p>
-      <p>五行局：${a.fiveElementsClass}　生肖：${natalBazi.shengXiao}</p>
-      <p>命主：${a.soul}　身主：${a.body}</p>
-      <p class="hint">今日 ${todayStr()}｜流年${h.yearly.heavenlyStem}${h.yearly.earthlyBranch}．流月${h.monthly.heavenlyStem}${h.monthly.earthlyBranch}．流日${h.daily.heavenlyStem}${h.daily.earthlyBranch}</p>`;
+      ${svgHtml}
+      <div class="palace-center-inner">
+        <h3>${esc(profile.name || '我')}（${profile.gender}）</h3>
+        <p>${profile.birthDate} ${profile.birthTime}${esc(confTag)}</p>
+        <p>${esc(natalBazi.lunarDate)} ${natalBazi.shiChen}</p>
+        <p>四柱：${natalBazi.pillars.map(p => p.gan + p.zhi).join(' ')}</p>
+        <p>${a.fiveElementsClass} · 命主${a.soul} · 身主${a.body}</p>
+        <p class="hint">${esc(periodLine)}</p>
+        <p class="center-hint">點任一宮位看白話詳解與三方四正</p>
+      </div>`;
     board.appendChild(center);
+
+    // 同步 toolbar 按鈕狀態
+    const natalBtn = $('#toggle-natal-mutagen');
+    const flowBtn = $('#toggle-flow-mutagen');
+    if (natalBtn) { natalBtn.classList.toggle('on', chartState.showNatalMutagen); natalBtn.setAttribute('aria-pressed', String(chartState.showNatalMutagen)); }
+    if (flowBtn) { flowBtn.classList.toggle('on', chartState.showFlowMutagen); flowBtn.setAttribute('aria-pressed', String(chartState.showFlowMutagen)); }
+    $$('.pill-filter').forEach(btn => btn.classList.toggle('on', btn.dataset.mutagenFilter === chartState.mutagenFilter));
+  }
+
+  function openPalaceSheet(idx) {
+    const a = chartState.lastAstrolabe;
+    if (!a || !a.palaces[idx] || typeof ZiweiAdvanced === 'undefined') return;
+    chartState.selectedPalaceIdx = idx;
+    const profile = Store.getProfile();
+    if (profile) renderZiweiBoard(profile);
+
+    const p = a.palaces[idx];
+    const sf = ZiweiAdvanced.sanFangSiZheng(idx);
+    const info = ZiweiAdvanced.palaceInfo(p.name);
+    const flowTags = chartState.lastFlowTags || {};
+    const layerBadge = chartState.lastLayerBadge || {};
+
+    const titlePalace = p.name.endsWith('宮') ? p.name : p.name + '宮';
+    $('#palace-sheet-title').textContent = `${titlePalace}${p.isBodyPalace ? '（身宮）' : ''} · ${p.heavenlyStem}${p.earthlyBranch}`;
+    const decadalStr = p.decadal && p.decadal.range ? `大限 ${p.decadal.range.join('–')} 歲` : '';
+    const badges = (layerBadge[idx] || []).map(t => `流${t}命宮`).join('、');
+    $('#palace-sheet-sub').textContent = [info.short, decadalStr, badges].filter(Boolean).join(' · ');
+
+    const pillBtn = (targetIdx, roleLabel) => {
+      const tp = a.palaces[targetIdx];
+      const active = targetIdx === idx ? ' active' : '';
+      return `<button type="button" class="sanfang-pill${active}" data-jump-palace="${targetIdx}">${roleLabel}：${esc(tp.name)}（${tp.earthlyBranch}）</button>`;
+    };
+
+    const renderStarDetail = (s) => {
+      const mutList = [];
+      if (s.mutagen) {
+        const mInfo = ZiweiAdvanced.mutagenInfo(s.mutagen);
+        if (mInfo) mutList.push(`<span class="mutagen mutagen-${MUTAGEN_CLASS[MUTAGEN_LABELS.indexOf(s.mutagen)]}">生年${mInfo.name}</span> ${esc(mInfo.short)}`);
+      }
+      (flowTags[s.name] || []).forEach(t => {
+        const mInfo = ZiweiAdvanced.mutagenInfo(t.mut);
+        mutList.push(`<span class="flow-tag flow-${t.cls}">${t.text}</span> ${mInfo ? esc(mInfo.short) : ''}`);
+      });
+      return `
+        <li class="detail-star-item">
+          <strong>${esc(s.name)}${s.brightness ? `（${esc(s.brightness)}）` : ''}</strong>
+          ${mutList.length ? `<div>${mutList.join(' · ')}</div>` : ''}
+          <p>${esc(ZiweiAdvanced.starInfo(s.name))}</p>
+        </li>`;
+    };
+
+    const majorHtml = p.majorStars.length
+      ? `<ul class="detail-star-list">${p.majorStars.map(renderStarDetail).join('')}</ul>`
+      : `<p class="hint">本宮無主星（空宮），傳統上會借對宮「${esc(a.palaces[sf.opposite].name)}宮」的主星一起觀察，重點在彈性與環境適應。</p>`;
+
+    const minorHtml = p.minorStars.length
+      ? `<ul class="detail-star-list">${p.minorStars.map(renderStarDetail).join('')}</ul>`
+      : '<p class="hint">無主要輔星。</p>';
+
+    const adjHtml = p.adjectiveStars.length
+      ? `<p class="hint">${p.adjectiveStars.map(s => esc(s.name)).join('、')}</p>`
+      : '';
+
+    $('#palace-sheet-body').innerHTML = `
+      <div class="sheet-section">
+        <h3>白話定位</h3>
+        <p>${esc(info.plain)}</p>
+      </div>
+      <div class="sheet-section">
+        <h3>三方四正關聯（點選切換）</h3>
+        <div class="sanfang-pills">
+          ${pillBtn(sf.self, '本宮')}
+          ${pillBtn(sf.opposite, '對宮')}
+          ${pillBtn(sf.trine[0], '三合')}
+          ${pillBtn(sf.trine[1], '三合')}
+        </div>
+      </div>
+      <div class="sheet-section">
+        <h3>主星白話特質</h3>
+        ${majorHtml}
+      </div>
+      <div class="sheet-section">
+        <h3>輔星與細節</h3>
+        ${minorHtml}
+        ${adjHtml}
+      </div>
+      <p class="hint">命理內容僅供自我觀察與娛樂參考，非專業建議。</p>`;
+
+    $('#palace-sheet-backdrop').hidden = false;
+    $('#palace-detail-sheet').hidden = false;
+  }
+
+  function closePalaceSheet() {
+    $('#palace-sheet-backdrop').hidden = true;
+    $('#palace-detail-sheet').hidden = true;
+  }
+
+  $('#ziwei-board').addEventListener('click', ev => {
+    const cell = ev.target.closest('.palace[data-palace-idx]');
+    if (!cell) return;
+    openPalaceSheet(Number(cell.dataset.palaceIdx));
+  });
+  $('#palace-sheet-close').addEventListener('click', closePalaceSheet);
+  $('#palace-sheet-backdrop').addEventListener('click', closePalaceSheet);
+  $('#palace-sheet-body').addEventListener('click', ev => {
+    const btn = ev.target.closest('[data-jump-palace]');
+    if (btn) openPalaceSheet(Number(btn.dataset.jumpPalace));
+  });
+  document.addEventListener('keydown', ev => {
+    if (ev.key === 'Escape' && !$('#palace-detail-sheet').hidden) closePalaceSheet();
+  });
+
+  $('#toggle-natal-mutagen').addEventListener('click', () => {
+    chartState.showNatalMutagen = !chartState.showNatalMutagen;
+    const p = Store.getProfile(); if (p) renderZiweiBoard(p);
+  });
+  $('#toggle-flow-mutagen').addEventListener('click', () => {
+    chartState.showFlowMutagen = !chartState.showFlowMutagen;
+    const p = Store.getProfile(); if (p) renderZiweiBoard(p);
+  });
+  $('#ziwei-toolbar').addEventListener('click', ev => {
+    const btn = ev.target.closest('.pill-filter[data-mutagen-filter]');
+    if (!btn) return;
+    const mut = btn.dataset.mutagenFilter;
+    chartState.mutagenFilter = chartState.mutagenFilter === mut ? null : mut;
+    const p = Store.getProfile(); if (p) renderZiweiBoard(p);
+  });
+  $('#btn-export-chart').addEventListener('click', () => {
+    const p = Store.getProfile();
+    if (!p || !chartState.lastAstrolabe) return;
+    const a = chartState.lastAstrolabe;
+    const b = Engine.baziNatal(p);
+    const lines = [
+      '紫微八字本命盤摘要（僅供自我觀察參考）',
+      `稱呼：${p.name || '我'}（${p.gender}）`,
+      `國曆：${p.birthDate} ${p.birthTime}｜農曆：${b.lunarDate} ${b.shiChen}`,
+      `八字四柱：${b.pillars.map(x => x.gan + x.zhi).join(' ')}（日主：${b.dayMaster}${b.dayMasterWuXing}）`,
+      `紫微五行局：${a.fiveElementsClass}｜命主：${a.soul}｜身主：${a.body}`,
+      '十二宮主星：',
+      ...a.palaces.map(pal => `- ${pal.name}宮（${pal.heavenlyStem}${pal.earthlyBranch}）：${pal.majorStars.map(s => s.name + (s.mutagen ? '化' + s.mutagen : '')).join('、') || '空宮'}`)
+    ];
+    download(`ziwei-chart-summary-${todayStr()}.txt`, lines.join('\n'), 'text/plain;charset=utf-8');
+  });
+
+  function renderTimeline(profile) {
+    if (typeof ZiweiAdvanced === 'undefined' || !chartState.lastAstrolabe) return;
+    const tl = ZiweiAdvanced.buildTimeline(chartState.lastAstrolabe, new Date(), chartState.timelineYear, chartState.timelineMonth);
+    const yearsEl = $('#timeline-years');
+    const monthsEl = $('#timeline-months');
+    yearsEl.innerHTML = tl.years.map(y =>
+      `<button type="button" class="tl-pill${y.active ? ' active' : ''}${y.isCurrent ? ' is-now' : ''}" data-tl-year="${y.year}">${y.year} ${esc(y.ganZhi)}·${esc(y.palaceName)}</button>`
+    ).join('');
+    monthsEl.innerHTML = tl.months.map(m =>
+      `<button type="button" class="tl-pill${m.active ? ' active' : ''}${m.isCurrent ? ' is-now' : ''}" data-tl-month="${m.month}">${esc(m.label)} ${esc(m.palaceName)}</button>`
+    ).join('');
+    const curY = tl.years.find(y => y.active) || tl.years[0];
+    const curM = tl.months.find(m => m.active) || tl.months[0];
+    $('#timeline-summary').textContent = curY && curM
+      ? `檢視中：${curY.year} 年（${curY.ganZhi}，流年命宮落${curY.palaceName}宮）· ${curM.label}（${curM.ganZhi}，流月命宮落${curM.palaceName}宮）。點選年份或月份可即時切換盤面標記。`
+      : '';
+  }
+  $('#timeline-years').addEventListener('click', ev => {
+    const btn = ev.target.closest('[data-tl-year]');
+    if (!btn) return;
+    chartState.timelineYear = Number(btn.dataset.tlYear);
+    if (!chartState.timelineMonth) chartState.timelineMonth = new Date().getMonth() + 1;
+    const p = Store.getProfile(); if (p) { renderZiweiBoard(p); renderTimeline(p); }
+  });
+  $('#timeline-months').addEventListener('click', ev => {
+    const btn = ev.target.closest('[data-tl-month]');
+    if (!btn) return;
+    if (!chartState.timelineYear) chartState.timelineYear = new Date().getFullYear();
+    chartState.timelineMonth = Number(btn.dataset.tlMonth);
+    const p = Store.getProfile(); if (p) { renderZiweiBoard(p); renderTimeline(p); }
+  });
+  $('#btn-timeline-reset').addEventListener('click', () => {
+    chartState.timelineYear = null;
+    chartState.timelineMonth = null;
+    const p = Store.getProfile(); if (p) { renderZiweiBoard(p); renderTimeline(p); }
+  });
+
+  function renderConfidenceCard(profile) {
+    const box = $('#confidence-card');
+    if (!box || typeof ZiweiAdvanced === 'undefined') return;
+    const spec = ZiweiAdvanced.getConfidenceSpec(profile.birthTimeConfidence);
+    if (spec.id === 'exact') { box.hidden = true; return; }
+    const adj = ZiweiAdvanced.adjacentBirthTimes(profile.birthTime);
+    const sample = (label, t, isCur) => {
+      const ast = Engine.ziweiNatal({ ...profile, birthTime: t });
+      const ming = ast.palaces.find(p => p.name === '命宮') || ast.palaces[0];
+      const stars = ming.majorStars.map(s => s.name).join('、') || '空宮';
+      return `<div class="confidence-col${isCur ? ' current' : ''}"><b>${label}（${t}）</b><br>命宮：${ming.heavenlyStem}${ming.earthlyBranch}<br>主星：${esc(stars)}</div>`;
+    };
+    box.hidden = false;
+    box.innerHTML = `
+      <h2>出生時間可信度：${esc(spec.short)}</h2>
+      <p class="hint">${esc(spec.note)}</p>
+      <div class="confidence-compare">
+        ${sample('前一時辰', adj.prev, false)}
+        ${sample('目前輸入', adj.current, true)}
+        ${sample('後一時辰', adj.next, false)}
+      </div>`;
   }
 
   function renderBaziCard(profile) {
@@ -336,13 +714,13 @@
     }
     box.innerHTML = `
       <table class="records-table">
-        <thead><tr><th>日期</th><th>流日干支</th><th>心情</th><th>精力</th><th>標籤</th><th>筆記</th><th></th></tr></thead>
+        <thead><tr><th>日期</th><th>雙系統流日</th><th>心情</th><th>精力</th><th>標籤</th><th>筆記</th><th></th></tr></thead>
         <tbody>
           ${records.map(r => {
             const k = keysOf ? keysOf(r.date) : null;
             return `<tr>
               <td>${r.date}</td>
-              <td>${k ? `${k.dayGanZhi} <span class="hint">${k.shiShen}</span>` : '—'}</td>
+              <td>${k ? `${k.dayGanZhi} <span class="hint">${k.shiShen} · ${k.ziweiPalace}宮</span>` : '—'}</td>
               <td>${r.mood != null ? r.mood : '—'}</td>
               <td>${r.energy != null ? r.energy : '—'}</td>
               <td>${(r.tags || []).map(t => `<span class="chip chip-static">${esc(t)}</span>`).join(' ')}</td>
@@ -680,6 +1058,8 @@
     $('#p-name').value = p.name || '';
     $('#p-date').value = p.birthDate;
     $('#p-time').value = p.birthTime;
+    const confEl = $('#p-confidence');
+    if (confEl) confEl.value = p.birthTimeConfidence || 'exact';
     const g = $(`input[name="p-gender"][value="${p.gender}"]`);
     if (g) g.checked = true;
   }
@@ -691,7 +1071,9 @@
       $('#profile-status').textContent = '請完整填寫出生日期、時間與性別';
       return;
     }
-    Store.saveProfile({ name: $('#p-name').value.trim(), birthDate, birthTime, gender });
+    const confEl = $('#p-confidence');
+    const birthTimeConfidence = confEl ? confEl.value : 'exact';
+    Store.saveProfile({ name: $('#p-name').value.trim(), birthDate, birthTime, gender, birthTimeConfidence });
     analyzer = null;
     renderProfileChip();
     $('#profile-status').textContent = '已儲存 ✓';
