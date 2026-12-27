@@ -102,8 +102,12 @@ test('畫面原始碼不寫死價格與 product id', () => {
   assert.equal(/\b290\b/.test(src), false);
   assert.equal(/\b599\b/.test(src), false);
   assert.equal(/\b69\b/.test(src), false);
-  assert.equal(IapConfig.products.monthly.referencePriceTwd, 69);
+  assert.equal(/\b199\b/.test(src), false);
+  assert.equal(/\b399\b/.test(src), false);
+  assert.equal(IapConfig.products.monthly.referencePriceTwd, 99);
+  assert.equal(IapConfig.products.aiMonthly.referencePriceTwd, 199);
   assert.equal(IapConfig.products.lifetime.referencePriceTwd, 599);
+  assert.equal(IapConfig.plusPersonLimit, 100);
   assert.equal(IapConfig.entitlementId, 'ziweibazi_plus');
   assert.equal(IapConfig.offeringId, 'default');
 });

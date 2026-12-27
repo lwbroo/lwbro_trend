@@ -49,7 +49,7 @@ test('免費含本人最多 3 位，第 4 位被拒絕', () => {
   plus = true;
   assert.equal(store.add(person('1994-05-05', '四')).ok, true);
   assert.equal(store.add(person('1995-06-06', '五')).ok, true);
-  assert.match(store.counterLabel(), /無上限/);
+  assert.match(store.counterLabel(), /5 \/ 100/);
 });
 
 test('晚子時設定存在本機，預設為當天', () => {

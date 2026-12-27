@@ -29,7 +29,8 @@ test('預設旗標關閉、月訂 includes 讀額度常數、買斷不宣稱問�
   try {
     for(const quota of [300,317]) {
       Config.aiQa.monthlyQuota=quota;
-      assert.ok(Config.products.monthly.includes.includes(`AI 問答（每月 ${quota} 次）`));
+      assert.ok(Config.products.aiMonthly.includes.includes(`AI 問答（每月 ${quota} 次）`));
+      assert.ok(!Config.products.monthly.includes.some(x=>x.includes('AI 問答')));
       assert.equal(Qa.messages.QUOTA_EXHAUSTED,`本月額度已用完（每月 ${quota} 次），下個月 1 日重置`);
       const t=ui({plus:true,monthly:true});t.ctx.UI.ctl.grant();
       t.storage.setItem(t.ctx.UI.ctl.keys.quota,JSON.stringify({month:new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'}).slice(0,7),remaining:quota-1}));

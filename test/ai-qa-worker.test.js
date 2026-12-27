@@ -12,9 +12,11 @@ const success=()=>({choices:[{finish_reason:'stop',message:{content:'容易重�
 test('Worker 額度為設定常數、自然月在台北每月一日重置',async()=>{
   const m=await load();assert.equal(Config.aiQa.monthlyQuota,300);assert.equal(m.monthlyQuota({}),Config.aiQa.monthlyQuota);
   const previous=Config.aiQa.monthlyQuota;
+  const prevEnabled=Config.aiQa.enabled;
   try {
-    for(const quota of [90,300]) { Config.aiQa.monthlyQuota=quota;assert.equal(m.monthlyQuota({}),quota);assert.ok(Config.products.monthly.includes.includes(`AI 問答（每月 ${quota} 次）`)); }
-  } finally { Config.aiQa.monthlyQuota=previous; }
+    Config.aiQa.enabled=true;
+    for(const quota of [90,300]) { Config.aiQa.monthlyQuota=quota;assert.equal(m.monthlyQuota({}),quota);assert.ok(Config.products.aiMonthly.includes.includes(`AI 問答（每月 ${quota} 次）`)); }
+  } finally { Config.aiQa.monthlyQuota=previous; Config.aiQa.enabled=prevEnabled; }
   assert.equal(m.monthlyQuota({QA_MONTHLY_QUOTA:'2'}),2);
   assert.equal(m.monthKey(new Date('2026-12-31T15:59:59Z')),'2026-12');
   assert.equal(m.monthKey(new Date('2026-12-31T16:00:00Z')),'2027-01');

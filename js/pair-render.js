@@ -82,6 +82,15 @@ const PairRender = (() => {
   function renderPaywallHTML(model) {
     const monthlyItems = model.monthly.includes.map(item => '<li>' + esc(item) + '</li>').join('');
     const lifetimeItems = model.lifetime.includes.map(item => '<li>' + esc(item) + '</li>').join('');
+    const aiTierBlock = model.aiMonthly ? (
+      '<div class="plan-tier" data-plan-tier="ai-monthly">' +
+        '<h3>' + esc(model.aiMonthly.title) + (model.aiMonthly.enabled ? '' : '<span class="plan-tier-badge">尚未啟用</span>') + '</h3>' +
+        '<p>週期：' + esc(model.aiMonthly.periodLabel) + '</p>' +
+        '<p data-pair-price="aiMonthly">' + esc(priceLine(model, model.aiMonthly.priceString)) + '</p>' +
+        '<ul>' + model.aiMonthly.includes.map(item => '<li>' + esc(item) + '</li>').join('') + '</ul>' +
+        (!model.aiMonthly.enabled && model.aiMonthly.comingSoonCopy ? '<p class="hint" data-ai-tier-status>' + esc(model.aiMonthly.comingSoonCopy) + '</p>' : '') +
+      '</div>'
+    ) : '';
     const buyDisabled = model.purchaseDisabled ? ' disabled' : '';
     const buyBlock = model.purchaseVisible
       ? '<div class="pair-actions">' +
@@ -95,17 +104,22 @@ const PairRender = (() => {
       '<section class="card" id="pair-paywall" data-pair-paywall>' +
         '<h2>合盤 Plus</h2>' +
         unavailable +
-        '<h3>' + esc(model.monthly.title) + '</h3>' +
-        '<p>週期：' + esc(model.monthly.periodLabel) + '</p>' +
-        '<p data-pair-price="monthly">' + esc(priceLine(model, model.monthly.priceString)) + '</p>' +
-        '<ul>' + monthlyItems + '</ul>' +
+        '<div class="plan-tier" data-plan-tier="plus-monthly">' +
+          '<h3>' + esc(model.monthly.title) + '</h3>' +
+          '<p>週期：' + esc(model.monthly.periodLabel) + '</p>' +
+          '<p data-pair-price="monthly">' + esc(priceLine(model, model.monthly.priceString)) + '</p>' +
+          '<ul>' + monthlyItems + '</ul>' +
+        '</div>' +
+        aiTierBlock +
         '<p>' + esc(model.copy.autoRenew) + '</p>' +
         '<p>' + esc(model.copy.cancel) + '</p>' +
         (model.isApple ? '<p><a href="' + esc(model.links.manageSubscriptions) + '" target="_blank" rel="noopener">Apple 訂閱管理頁</a></p>' : '') +
-        '<h3>' + esc(model.lifetime.title) + '</h3>' +
-        '<p>週期：' + esc(model.lifetime.periodLabel) + '</p>' +
-        '<p data-pair-price="lifetime">' + esc(priceLine(model, model.lifetime.priceString)) + '</p>' +
-        '<ul>' + lifetimeItems + '</ul>' +
+        '<div class="plan-tier" data-plan-tier="plus-lifetime">' +
+          '<h3>' + esc(model.lifetime.title) + '</h3>' +
+          '<p>週期：' + esc(model.lifetime.periodLabel) + '</p>' +
+          '<p data-pair-price="lifetime">' + esc(priceLine(model, model.lifetime.priceString)) + '</p>' +
+          '<ul>' + lifetimeItems + '</ul>' +
+        '</div>' +
         '<p>' + esc(model.copy.lifetimeNote) + '</p>' +
         '<p>' + esc(model.copy.withdrawal) + '</p>' +
         '<p class="hint">' + esc(model.copy.reportDisclaimer) + '</p>' +

@@ -22,16 +22,35 @@ const IapConfig = {
       title: '合盤 Plus 月訂',
       periodLabel: '1 個月',
       periodIso: 'P1M',
-      referencePriceTwd: 69,
+      referencePriceTwd: 99,
+      maxProfiles: 100,
       get includes() { return [
-        'AI 問答（每月 ' + IapConfig.aiQa.monthlyQuota + ' 次）',
-        '合盤完整報告不限次數',
-        '存檔人數不限',
+        '儲存最多 ' + IapConfig.plusLimit.value + ' 位個人與合盤檔案（含本人）',
+        '合盤配對完整報告不限次數',
         '匯出圖片與 PDF',
         '12 個月詳細檢視',
         '本月雙人流月卡與本月留意',
         '每月月柱更換後，這裡會更新'
       ]; }
+    },
+    aiMonthly: {
+      productId: 'com.lwbroo.ziweibazi.ai.monthly',
+      packageIdentifier: '$rc_ai_monthly',
+      type: 'auto-renewable',
+      title: 'AI 進階月訂',
+      periodLabel: '1 個月',
+      periodIso: 'P1M',
+      referencePriceTwd: 199,
+      maxProfiles: 100,
+      get includes() {
+        const base = ['包含合盤 Plus 全部功能（最多 ' + IapConfig.plusLimit.value + ' 位檔案與合盤配對）'];
+        if (IapConfig.aiQa.enabled) {
+          base.push('AI 問答（每月 ' + IapConfig.aiQa.monthlyQuota + ' 次）');
+        } else {
+          base.push('AI 問答功能目前尚未啟用，開放後另行公告');
+        }
+        return base;
+      }
     },
     lifetime: {
       productId: 'com.lwbroo.ziweibazi.plus.lifetime',
@@ -40,9 +59,10 @@ const IapConfig = {
       title: '合盤 Plus 買斷',
       periodLabel: '一次性買斷',
       referencePriceTwd: 599,
+      maxProfiles: 100,
       includes: [
         '合盤完整報告不限次數',
-        '存檔人數不限',
+        '儲存最多 100 位檔案（含本人）',
         '匯出圖片與 PDF',
         '12 個月簡表'
       ]
@@ -68,6 +88,8 @@ const IapConfig = {
   },
   freeLimit: { value: 3, countsSelf: true },
   get freePersonLimit() { return this.freeLimit.value; },
+  plusLimit: { value: 100, countsSelf: true },
+  get plusPersonLimit() { return this.plusLimit.value; },
   lateZi: {
     defaultMode: 'same-day',
     alignZiwei: false,
@@ -88,6 +110,7 @@ const IapConfig = {
     lifetimeNote: '買斷為一次性購買，不會自動續訂，也不會每月扣款。',
     withdrawal: '數位內容於購買成功後立即在這台裝置提供。這類立即提供的數位內容，可能不適用七日鑑賞期（實際是否適用，以主管機關與 Apple 的規定為準）。',
     pricePending: '價格由 App Store 顯示',
+    aiTierComingSoon: '目前尚未啟用（AI 功能關閉中，暫不提供購買）',
     unavailable: '尚未開放購買',
     webOnly: '請在 App 內購買',
     offline: '目前沒有網路，購買暫停使用',

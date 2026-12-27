@@ -94,7 +94,10 @@ const PurchasesCore = (() => {
     const platformCopy = isApple ? config.copy : (config.copy.android || {});
     const configured = isConfigured(config);
     const monthlyPrice = storeProducts && storeProducts.monthly && storeProducts.monthly.priceString || '';
+    const aiMonthlyPrice = storeProducts && storeProducts.aiMonthly && storeProducts.aiMonthly.priceString || '';
     const lifetimePrice = storeProducts && storeProducts.lifetime && storeProducts.lifetime.priceString || '';
+    const aiSpec = config.products.aiMonthly || null;
+    const aiEnabled = !!(config.aiQa && config.aiQa.enabled);
     const priceReady = !!(monthlyPrice || lifetimePrice);
     const on = online !== false;
     let unavailable = '';
@@ -122,6 +125,15 @@ const PurchasesCore = (() => {
         includes: config.products.monthly.includes.slice(),
         productId: config.products.monthly.productId
       },
+      aiMonthly: aiSpec ? {
+        title: aiSpec.title,
+        periodLabel: aiSpec.periodLabel,
+        priceString: aiMonthlyPrice,
+        includes: aiSpec.includes.slice(),
+        productId: aiSpec.productId,
+        enabled: aiEnabled,
+        comingSoonCopy: config.copy.aiTierComingSoon || ''
+      } : null,
       lifetime: {
         title: config.products.lifetime.title,
         periodLabel: config.products.lifetime.periodLabel,

@@ -27,6 +27,7 @@ const PairStore = (() => {
     const config = typeof IapConfig !== 'undefined' ? IapConfig : require('./iap-config.js');
     const limitConfig = typeof opt.freeLimit === 'number' ? { value: opt.freeLimit, countsSelf: true } : (opt.freeLimit || config.freeLimit);
     const freeLimit = limitConfig.value;
+    const plusLimit = typeof opt.plusLimit === 'number' ? opt.plusLimit : ((config.plusLimit && config.plusLimit.value) || 100);
     const defaultMode = opt.defaultMode || (typeof IapConfig !== 'undefined' ? IapConfig.lateZi.defaultMode : 'same-day');
 
     function read(key, fallback) {
@@ -48,8 +49,11 @@ const PairStore = (() => {
 
     function canAdd() {
       if (!hasSelf()) return { ok: false, code: 'need-self', used: used(), limit: freeLimit };
-      if (hasPlus()) return { ok: true, unlimited: true, used: used(), limit: null };
       const n = used();
+      if (hasPlus()) {
+        if (n >= plusLimit) return { ok: false, code: 'plus-limit', used: n, limit: plusLimit };
+        return { ok: true, used: n, limit: plusLimit };
+      }
       if (n >= freeLimit) return { ok: false, code: 'limit', used: n, limit: freeLimit };
       return { ok: true, used: n, limit: freeLimit };
     }
@@ -79,7 +83,7 @@ const PairStore = (() => {
       const people = list();
       people.push(row);
       write(keys.people, people);
-      return { ok: true, person: row, used: used(), limit: hasPlus() ? null : freeLimit };
+      return { ok: true, person: row, used: used(), limit: hasPlus() ? plusLimit : freeLimit };
     }
 
     function update(id, person) {
@@ -139,7 +143,7 @@ const PairStore = (() => {
     }
 
     function counterLabel() {
-      if (hasPlus()) return '已存 ' + used() + ' 位 · 無上限';
+      if (hasPlus()) return '已存 ' + used() + ' / ' + plusLimit + ' 位';
       return used() + ' / ' + freeLimit;
     }
 

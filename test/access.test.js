@@ -236,5 +236,5 @@ test('買斷後檔案上限解除，免費仍然停在 3 位', () => {
 
   access = { plus: true, monthly: false, lifetime: true };
   assert.equal(store.add({ birthDate: '1993-01-01', nickname: 'c' }).ok, true);
-  assert.match(store.counterLabel(), /無上限/);
+  assert.match(store.counterLabel(), /4 \/ 100/);
 });
