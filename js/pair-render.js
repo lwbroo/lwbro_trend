@@ -83,53 +83,67 @@ const PairRender = (() => {
     const monthlyItems = model.monthly.includes.map(item => '<li>' + esc(item) + '</li>').join('');
     const lifetimeItems = model.lifetime.includes.map(item => '<li>' + esc(item) + '</li>').join('');
     const aiTierBlock = model.aiMonthly ? (
-      '<div class="plan-tier" data-plan-tier="ai-monthly">' +
-        '<h3>' + esc(model.aiMonthly.title) + (model.aiMonthly.enabled ? '' : '<span class="plan-tier-badge">尚未啟用</span>') + '</h3>' +
-        '<p>週期：' + esc(model.aiMonthly.periodLabel) + '</p>' +
-        '<p data-pair-price="aiMonthly">' + esc(priceLine(model, model.aiMonthly.priceString)) + '</p>' +
-        '<ul>' + model.aiMonthly.includes.map(item => '<li>' + esc(item) + '</li>').join('') + '</ul>' +
-        (!model.aiMonthly.enabled && model.aiMonthly.comingSoonCopy ? '<p class="hint" data-ai-tier-status>' + esc(model.aiMonthly.comingSoonCopy) + '</p>' : '') +
+      '<div class="plan-tier plan-tier-upcoming" data-plan-tier="ai-monthly">' +
+        '<div class="plan-tier-head">' +
+          '<h3>' + esc(model.aiMonthly.title) + (model.aiMonthly.enabled ? '' : '<span class="plan-tier-badge plan-tier-badge-muted">尚未啟用</span>') + '</h3>' +
+          '<span class="plan-period">週期：' + esc(model.aiMonthly.periodLabel) + '</span>' +
+        '</div>' +
+        '<p class="plan-price" data-pair-price="aiMonthly">' + esc(priceLine(model, model.aiMonthly.priceString)) + '</p>' +
+        '<ul class="plan-features">' + model.aiMonthly.includes.map(item => '<li>' + esc(item) + '</li>').join('') + '</ul>' +
+        (!model.aiMonthly.enabled && model.aiMonthly.comingSoonCopy ? '<p class="plan-status-note" data-ai-tier-status>' + esc(model.aiMonthly.comingSoonCopy) + '</p>' : '') +
       '</div>'
     ) : '';
     const buyDisabled = model.purchaseDisabled ? ' disabled' : '';
     const buyBlock = model.purchaseVisible
-      ? '<div class="pair-actions">' +
-          '<button type="button" class="btn-primary" data-action="buy-monthly"' + buyDisabled + '>訂閱' + esc(model.monthly.title) + '</button>' +
-          '<button type="button" class="btn-primary" data-action="buy-lifetime"' + buyDisabled + '>購買' + esc(model.lifetime.title) + '</button>' +
+      ? '<div class="pair-actions paywall-cta-group">' +
+          '<button type="button" class="btn-primary btn-cta-featured" data-action="buy-monthly"' + buyDisabled + '>訂閱' + esc(model.monthly.title) + '</button>' +
+          '<button type="button" class="btn-primary btn-cta-secondary" data-action="buy-lifetime"' + buyDisabled + '>購買' + esc(model.lifetime.title) + '</button>' +
         '</div>'
       : '';
     const restoreDisabled = model.restoreDisabled ? ' disabled' : '';
     const unavailable = model.unavailable ? '<p class="notice" data-pair-unavailable>' + esc(model.unavailable) + '</p>' : '';
     return (
-      '<section class="card" id="pair-paywall" data-pair-paywall>' +
-        '<h2>合盤 Plus</h2>' +
+      '<section class="card paywall-card" id="pair-paywall" data-pair-paywall>' +
+        '<div class="paywall-hero">' +
+          '<span class="paywall-eyebrow">會員方案</span>' +
+          '<h2>合盤 Plus</h2>' +
+          '<p class="paywall-lead">解鎖雙人完整報告、流月節奏與百位命盤保存。</p>' +
+        '</div>' +
         unavailable +
-        '<div class="plan-tier" data-plan-tier="plus-monthly">' +
-          '<h3>' + esc(model.monthly.title) + '</h3>' +
-          '<p>週期：' + esc(model.monthly.periodLabel) + '</p>' +
-          '<p data-pair-price="monthly">' + esc(priceLine(model, model.monthly.priceString)) + '</p>' +
-          '<ul>' + monthlyItems + '</ul>' +
+        '<div class="plan-tiers-grid">' +
+          '<div class="plan-tier plan-tier-featured" data-plan-tier="plus-monthly">' +
+            '<div class="plan-tier-head">' +
+              '<h3>' + esc(model.monthly.title) + '<span class="plan-tier-badge plan-tier-badge-gold">完整流月</span></h3>' +
+              '<span class="plan-period">週期：' + esc(model.monthly.periodLabel) + '</span>' +
+            '</div>' +
+            '<p class="plan-price" data-pair-price="monthly">' + esc(priceLine(model, model.monthly.priceString)) + '</p>' +
+            '<ul class="plan-features">' + monthlyItems + '</ul>' +
+          '</div>' +
+          aiTierBlock +
+          '<div class="plan-tier" data-plan-tier="plus-lifetime">' +
+            '<div class="plan-tier-head">' +
+              '<h3>' + esc(model.lifetime.title) + '</h3>' +
+              '<span class="plan-period">週期：' + esc(model.lifetime.periodLabel) + '</span>' +
+            '</div>' +
+            '<p class="plan-price" data-pair-price="lifetime">' + esc(priceLine(model, model.lifetime.priceString)) + '</p>' +
+            '<ul class="plan-features">' + lifetimeItems + '</ul>' +
+          '</div>' +
         '</div>' +
-        aiTierBlock +
-        '<p>' + esc(model.copy.autoRenew) + '</p>' +
-        '<p>' + esc(model.copy.cancel) + '</p>' +
-        (model.isApple ? '<p><a href="' + esc(model.links.manageSubscriptions) + '" target="_blank" rel="noopener">Apple 訂閱管理頁</a></p>' : '') +
-        '<div class="plan-tier" data-plan-tier="plus-lifetime">' +
-          '<h3>' + esc(model.lifetime.title) + '</h3>' +
-          '<p>週期：' + esc(model.lifetime.periodLabel) + '</p>' +
-          '<p data-pair-price="lifetime">' + esc(priceLine(model, model.lifetime.priceString)) + '</p>' +
-          '<ul>' + lifetimeItems + '</ul>' +
-        '</div>' +
-        '<p>' + esc(model.copy.lifetimeNote) + '</p>' +
-        '<p>' + esc(model.copy.withdrawal) + '</p>' +
-        '<p class="hint">' + esc(model.copy.reportDisclaimer) + '</p>' +
-        '<p class="hint">' + esc(model.copy.previewDisclaimer) + '</p>' +
-        '<p><a href="' + esc(model.links.terms) + '">使用條款</a> · <a href="' + esc(model.links.privacy) + '">隱私權政策</a></p>' +
-        '<p class="hint">問題與退款協助：<a href="mailto:' + esc(model.supportEmail) + '">' + esc(model.supportEmail) + '</a>。' + (model.isApple ? '退款由 Apple 處理。' : '') + '</p>' +
         buyBlock +
-        '<div class="pair-actions">' +
+        '<div class="pair-actions paywall-utility-actions">' +
           '<button type="button" class="btn-ghost" data-action="restore"' + restoreDisabled + '>還原購買</button>' +
           '<button type="button" class="btn-ghost" data-action="close-paywall">關閉</button>' +
+        '</div>' +
+        '<div class="paywall-legal">' +
+          '<p>' + esc(model.copy.autoRenew) + '</p>' +
+          '<p>' + esc(model.copy.cancel) + '</p>' +
+          (model.isApple ? '<p><a href="' + esc(model.links.manageSubscriptions) + '" target="_blank" rel="noopener">Apple 訂閱管理頁</a></p>' : '') +
+          '<p>' + esc(model.copy.lifetimeNote) + '</p>' +
+          '<p>' + esc(model.copy.withdrawal) + '</p>' +
+          '<p class="hint">' + esc(model.copy.reportDisclaimer) + '</p>' +
+          '<p class="hint">' + esc(model.copy.previewDisclaimer) + '</p>' +
+          '<p class="paywall-links"><a href="' + esc(model.links.terms) + '">使用條款</a> · <a href="' + esc(model.links.privacy) + '">隱私權政策</a></p>' +
+          '<p class="hint">問題與退款協助：<a href="mailto:' + esc(model.supportEmail) + '">' + esc(model.supportEmail) + '</a>。' + (model.isApple ? '退款由 Apple 處理。' : '') + '</p>' +
         '</div>' +
       '</section>'
     );
